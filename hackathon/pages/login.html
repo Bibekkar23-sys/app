@@ -48,6 +48,13 @@
 
   <main class="login-shell">
     <section class="panel login-card" aria-labelledby="login-title">
+      <div class="role-switcher" role="tablist" aria-label="Select portal role">
+        <button type="button" class="role-pill active" data-role-tab="student" role="tab" aria-selected="true">🎓 Student</button>
+        <button type="button" class="role-pill" data-role-tab="teacher" role="tab" aria-selected="false">👩‍🏫 Teacher</button>
+        <button type="button" class="role-pill" data-role-tab="admin" role="tab" aria-selected="false">🛡️ Admin</button>
+      </div>
+
+      <div id="role-panel-student">
       <div class="login-header">
         <span class="eyebrow">🎓 Student Portal Only</span>
         <h1 id="login-title">Student Access</h1>
@@ -76,6 +83,9 @@
         <div class="login-error" id="login-error" role="alert" aria-live="polite"></div>
 
         <button class="btn btn-primary btn-block" type="submit">Sign In as Student</button>
+        <div style="text-align:center;margin-top:.75rem">
+          <a href="../index.html" style="font-size:.9rem;color:var(--primary,#0ea5e9);text-decoration:none;font-weight:500">Continue to Home Page →</a>
+        </div>
       </form>
 
       <form id="student-signup-form" style="display:none" novalidate>
@@ -85,8 +95,23 @@
         </div>
 
         <div class="input-group">
-          <label for="signup-student-id">Student ID (Format: STU-YYYY-NN)</label>
-          <input id="signup-student-id" type="text" placeholder="STU-2026-02" required />
+          <label for="signup-student-id">Email ID</label>
+          <input id="signup-student-id" type="email" autocomplete="email" placeholder="e.g., aarav@example.com" required />
+        </div>
+
+        <div class="input-group">
+          <label for="signup-phone">Phone Number</label>
+          <input id="signup-phone" type="tel" autocomplete="tel" placeholder="e.g., +91 98765 43210" required />
+        </div>
+
+        <div class="input-group">
+          <label for="signup-location">Address / District</label>
+          <input id="signup-location" type="text" autocomplete="street-address" placeholder="e.g., Bankura, West Bengal" required />
+        </div>
+
+        <div class="input-group">
+          <label for="signup-school">School / Center</label>
+          <input id="signup-school" type="text" placeholder="e.g., Rural Higher Secondary & ITI Partner Center" required />
         </div>
 
         <div class="input-group">
@@ -107,12 +132,69 @@
       <div class="login-demo-hint">
         <strong>Demo Student:</strong> ID <code>STU-2026-01</code> · Password <code>Student@2026</code>
       </div>
+      </div>
+
+      <div id="role-panel-teacher" style="display:none">
+        <div class="login-header">
+          <span class="eyebrow">👩‍🏫 Teacher Portal</span>
+          <h1>Teacher Access</h1>
+          <p>Sign in with your Teacher ID, Email ID, Password, and Email OTP verification.</p>
+        </div>
+
+        <form id="teacher-login-form" novalidate>
+          <div class="input-group">
+            <label for="teacher-id">Teacher ID</label>
+            <input id="teacher-id" type="text" placeholder="e.g., TCH-2026-01" required />
+          </div>
+          <div class="input-group">
+            <label for="teacher-email">Email ID</label>
+            <input id="teacher-email" type="email" autocomplete="email" placeholder="e.g., teacher@example.com" required />
+          </div>
+          <div class="input-group">
+            <label for="teacher-password">Password</label>
+            <input id="teacher-password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+          </div>
+          <div class="input-group">
+            <label for="teacher-otp">Email OTP Verification</label>
+            <div style="display:flex;gap:.5rem;align-items:center">
+              <input id="teacher-otp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" style="flex:1" required />
+              <button type="button" class="btn btn-outline btn-sm" id="teacher-send-otp">Send OTP</button>
+            </div>
+            <small id="teacher-otp-hint" style="color:var(--muted,#64748b);display:block;margin-top:.35rem"></small>
+          </div>
+          <div class="login-error" id="teacher-error" role="alert" aria-live="polite"></div>
+          <button class="btn btn-primary btn-block" type="submit">Sign In as Teacher</button>
+        </form>
+      </div>
+
+      <div id="role-panel-admin" style="display:none">
+        <div class="login-header">
+          <span class="eyebrow">🛡️ Admin Portal</span>
+          <h1>Admin Access</h1>
+          <p>Sign in with your Admin Username and Password.</p>
+        </div>
+
+        <form id="admin-login-form" novalidate>
+          <div class="input-group">
+            <label for="admin-username">Username</label>
+            <input id="admin-username" type="text" autocomplete="username" placeholder="e.g., admin" required />
+          </div>
+          <div class="input-group">
+            <label for="admin-password">Password</label>
+            <input id="admin-password" type="password" autocomplete="current-password" placeholder="Enter admin password" required />
+          </div>
+          <div class="login-error" id="admin-error" role="alert" aria-live="polite"></div>
+          <button class="btn btn-primary btn-block" type="submit">Sign In as Admin</button>
+        </form>
+      </div>
     </section>
   </main>
 
   <script src="../js/security.js"></script>
   <script src="../js/i18n.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/data.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/login.js?v=13"></script>
 </body>
 </html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Doubts — Teacher Portal</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/teacher.css" />
+  <style>
+    body { background: #f8fafc; color: #0f172a; }
+    .dashboard-shell { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 64px); }
+    .main-content { padding: 1.5rem; opacity: 1; visibility: visible; }
+    .td-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.35rem; margin-bottom: 1.5rem; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .td-card h2 { font-size: 1.15rem; color: #0f172a; margin-bottom: 1rem; }
+    .td-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; align-items: start; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="teacher-dashboard.html">
+        <span class="brand-badge">GS</span>
+        <span>Graminova AI · Teacher</span>
+      </a>
+      <nav class="nav-links" aria-label="Teacher Navigation">
+        <a href="teacher-dashboard.html">Overview</a>
+        <a href="teacher-students.html">Students</a>
+        <a href="teacher-courses.html">Courses</a>
+        <button class="btn btn-outline btn-sm" id="teacher-logout-btn" type="button">Log Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="dashboard-shell">
+    <aside class="sidebar" aria-label="Teacher Sidebar">
+      <div class="sidebar-title">Teacher Space</div>
+      <a href="teacher-dashboard.html"><span class="sidebar-icon">⌂</span> Overview</a>
+      <a href="teacher-students.html"><span class="sidebar-icon">👥</span> Student Progress</a>
+      <a href="teacher-courses.html"><span class="sidebar-icon">▤</span> Courses & Lessons</a>
+      <a href="teacher-doubts.html" class="active"><span class="sidebar-icon">💬</span> Student Doubts</a>
+      <a href="teacher-announcements.html"><span class="sidebar-icon">📢</span> Announcements</a>
+      <a href="teacher-profile.html"><span class="sidebar-icon">☺</span> Teacher Profile</a>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1>Student Doubts & Mentorship</h1>
+          <p>Resolve learner questions and schedule doubt-clearing sessions.</p>
+        </div>
+      </div>
+
+      <div class="td-grid-2">
+      <div class="td-card">
+        <h2>Pending Doubts Queue</h2>
+        <ul class="activity-list" id="doubts-list">
+          <li>
+            <div>
+              <strong>Aarav Mondal (STU-2026-01)</strong>
+              <span>Question on "Spreadsheet Formulas" — How to use SUMIF for village ledger?</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" type="button" data-resolve-doubt>Mark Resolved</button>
+          </li>
+          <li>
+            <div>
+              <strong>Rohan Patra (STU-2026-03)</strong>
+              <span>Question on "Python Loops" — Difference between for and while loop?</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" type="button" data-resolve-doubt>Mark Resolved</button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="td-grid-2">
+      <div class="td-card">
+        <h2>Schedule Doubt Session</h2>
+        <form id="session-form" style="display:flex;gap:.75rem;flex-wrap:wrap">
+          <input id="session-topic" type="text" placeholder="Session topic (e.g., Python Loops Q&A)" style="flex:1;min-width:200px;padding:.55rem .85rem;border:1px solid #cbd5e1;border-radius:10px" required />
+          <input id="session-time" type="text" placeholder="Date & Time (e.g., Tomorrow 5:00 PM)" style="min-width:180px;padding:.55rem .85rem;border:1px solid #cbd5e1;border-radius:10px" required />
+          <button class="btn btn-primary" type="submit">Schedule</button>
+        </form>
+        <ul class="activity-list" id="session-list" style="margin-top:1rem"></ul>
+      </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/teacher.js"></script>
+</body>
+</html>

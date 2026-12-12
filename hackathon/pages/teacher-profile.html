@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Profile — Graminova AI</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/teacher.css" />
+  <style>
+    body { background: #f8fafc; color: #0f172a; }
+    .dashboard-shell { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 64px); }
+    .main-content { padding: 1.5rem; opacity: 1; visibility: visible; }
+    .td-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; align-items: start; }
+    .td-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.35rem; margin-bottom: 1.5rem; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .td-card h2 { font-size: 1.15rem; color: #0f172a; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="teacher-dashboard.html">
+        <span class="brand-badge">GS</span>
+        <span>Graminova AI · Teacher</span>
+      </a>
+      <nav class="nav-links" aria-label="Teacher Navigation">
+        <a href="teacher-dashboard.html">Overview</a>
+        <a href="teacher-students.html">Students</a>
+        <a href="teacher-courses.html">Courses</a>
+        <button class="btn btn-outline btn-sm" id="teacher-logout-btn" type="button">Log Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="dashboard-shell">
+    <aside class="sidebar" aria-label="Teacher Sidebar">
+      <div class="sidebar-title">Teacher Space</div>
+      <a href="teacher-dashboard.html"><span class="sidebar-icon">⌂</span> Overview</a>
+      <a href="teacher-students.html"><span class="sidebar-icon">👥</span> Student Progress</a>
+      <a href="teacher-courses.html"><span class="sidebar-icon">▤</span> Courses & Lessons</a>
+      <a href="teacher-doubts.html"><span class="sidebar-icon">💬</span> Student Doubts</a>
+      <a href="teacher-announcements.html"><span class="sidebar-icon">📢</span> Announcements</a>
+      <a href="teacher-profile.html" class="active"><span class="sidebar-icon">☺</span> Teacher Profile</a>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1>Teacher Profile</h1>
+          <p>View and update your teacher credentials and assigned cluster details.</p>
+        </div>
+      </div>
+
+      <div class="td-card" style="max-width:760px">
+        <div class="role-switcher" role="tablist" aria-label="Teacher profile tabs" style="grid-template-columns:repeat(2,1fr);margin-bottom:1.25rem">
+          <button type="button" class="role-pill active" data-tp-tab="view" role="tab" aria-selected="true">☺ Profile Details</button>
+          <button type="button" class="role-pill" data-tp-tab="edit" role="tab" aria-selected="false">✎ Edit Profile</button>
+        </div>
+
+        <div id="tp-panel-view">
+          <div class="info-grid" id="tp-info-grid">
+            <div class="info-item"><span>Teacher ID</span><strong id="tp-id">TCH-2026-01</strong></div>
+            <div class="info-item"><span>Full Name</span><strong id="tp-name">Teacher</strong></div>
+            <div class="info-item"><span>Email ID</span><strong id="tp-email">teacher@example.com <span class="chip success" style="margin-left:.35rem">Verified ✓</span></strong></div>
+            <div class="info-item"><span>District / Cluster</span><strong id="tp-location">Bankura, West Bengal</strong></div>
+            <div class="info-item"><span>Subjects Taught</span><strong id="tp-subjects">Digital Literacy, Python Basics</strong></div>
+            <div class="info-item" style="grid-column:1 / -1"><span>Bio</span><strong id="tp-bio" style="font-weight:500">Mentoring rural learners through 5–7 min offline micro-lessons.</strong></div>
+          </div>
+        </div>
+
+        <div id="tp-panel-edit" style="display:none">
+          <form id="tp-edit-form" class="td-form">
+            <div class="td-form-row">
+              <div class="form-group">
+                <label for="tp-in-name">Full Name</label>
+                <input id="tp-in-name" type="text" required />
+              </div>
+              <div class="form-group">
+                <label for="tp-in-location">District / Cluster</label>
+                <input id="tp-in-location" type="text" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="tp-in-subjects">Subjects Taught</label>
+              <input id="tp-in-subjects" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="tp-in-bio">Bio</label>
+              <textarea id="tp-in-bio" rows="3"></textarea>
+            </div>
+            <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.25rem">
+              <button class="btn btn-primary" type="submit">Save Changes</button>
+              <button class="btn btn-outline" type="button" id="tp-cancel-btn">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/teacher.js"></script>
+  <script>
+    (function () {
+      function loadTeacherProfile() {
+        let u = {};
+        try { u = JSON.parse(localStorage.getItem("graminova_current_user") || "{}"); } catch (_e) {}
+        const id = u.studentId || "TCH-2026-01";
+        const name = u.name || "Teacher";
+        const email = u.email || "teacher@example.com";
+        const location = u.location || "Bankura, West Bengal";
+        const subjects = u.subjects || "Digital Literacy, Python Basics";
+        const bio = u.bio || "Mentoring rural learners through 5–7 min offline micro-lessons.";
+
+        document.getElementById("tp-id").textContent = id;
+        document.getElementById("tp-name").textContent = name;
+        document.getElementById("tp-email").innerHTML = email + ' <span class="chip success" style="margin-left:.35rem">Verified ✓</span>';
+        document.getElementById("tp-location").textContent = location;
+        document.getElementById("tp-subjects").textContent = subjects;
+        document.getElementById("tp-bio").textContent = bio;
+
+        document.getElementById("tp-in-name").value = name;
+        document.getElementById("tp-in-location").value = location;
+        document.getElementById("tp-in-subjects").value = subjects;
+        document.getElementById("tp-in-bio").value = bio;
+      }
+
+      loadTeacherProfile();
+
+      function switchTab(mode) {
+        document.querySelectorAll("[data-tp-tab]").forEach(function (t) {
+          const active = t.getAttribute("data-tp-tab") === mode;
+          t.classList.toggle("active", active);
+          t.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        document.getElementById("tp-panel-view").style.display = mode === "view" ? "block" : "none";
+        document.getElementById("tp-panel-edit").style.display = mode === "edit" ? "block" : "none";
+      }
+
+      document.querySelectorAll("[data-tp-tab]").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          switchTab(tab.getAttribute("data-tp-tab"));
+        });
+      });
+
+      document.getElementById("tp-cancel-btn").addEventListener("click", function () {
+        switchTab("view");
+      });
+
+      document.getElementById("tp-edit-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        let u = {};
+        try { u = JSON.parse(localStorage.getItem("graminova_current_user") || "{}"); } catch (_e) {}
+        u.name = document.getElementById("tp-in-name").value.trim() || u.name;
+        u.location = document.getElementById("tp-in-location").value.trim();
+        u.subjects = document.getElementById("tp-in-subjects").value.trim();
+        u.bio = document.getElementById("tp-in-bio").value.trim();
+        localStorage.setItem("graminova_current_user", JSON.stringify(u));
+        loadTeacherProfile();
+        switchTab("view");
+      });
+    })();
+  </script>
+</body>
+</html>

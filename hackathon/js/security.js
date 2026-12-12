@@ -544,10 +544,6 @@
             <span>Auth Hashing</span>
             <strong>${hasWebCrypto() ? "PBKDF2-100k" : "Salted Hash"}</strong>
           </div>
-          <div class="sec-status-card">
-            <span>Privacy Masking</span>
-            <strong>${prefs.privacyMode ? "ON (Masked)" : "OFF"}</strong>
-          </div>
         </div>
 
         <div class="sec-tabs" role="tablist">

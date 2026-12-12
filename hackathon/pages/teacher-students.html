@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Progress — Teacher Portal</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/teacher.css" />
+  <style>
+    body { background: #f8fafc; color: #0f172a; }
+    .dashboard-shell { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 64px); }
+    .main-content { padding: 1.5rem; opacity: 1; visibility: visible; }
+    .td-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.35rem; margin-bottom: 1.5rem; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .td-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .td-table th { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; color: #64748b; padding: 0.7rem; border-bottom: 2px solid #e2e8f0; }
+    .td-table td { padding: 0.85rem 0.7rem; border-bottom: 1px solid #f1f5f9; color: #1e293b; vertical-align: middle; }
+    .td-progress-track { width: 110px; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 0.45rem; }
+    .td-progress-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #16a34a); border-radius: 999px; }
+    .td-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .td-badge.ok { background: #dcfce7; color: #166534; }
+    .td-badge.info { background: #e0f2fe; color: #075985; }
+    .td-badge.warn { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="teacher-dashboard.html">
+        <span class="brand-badge">GS</span>
+        <span>Graminova AI · Teacher</span>
+      </a>
+      <nav class="nav-links" aria-label="Teacher Navigation">
+        <a href="teacher-dashboard.html">Overview</a>
+        <a href="teacher-students.html" class="active">Students</a>
+        <a href="teacher-courses.html">Courses</a>
+        <button class="btn btn-outline btn-sm" id="teacher-logout-btn" type="button">Log Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="dashboard-shell">
+    <aside class="sidebar" aria-label="Teacher Sidebar">
+      <div class="sidebar-title">Teacher Space</div>
+      <a href="teacher-dashboard.html"><span class="sidebar-icon">⌂</span> Overview</a>
+      <a href="teacher-students.html" class="active"><span class="sidebar-icon">👥</span> Student Progress</a>
+      <a href="teacher-courses.html"><span class="sidebar-icon">▤</span> Courses & Lessons</a>
+      <a href="teacher-doubts.html"><span class="sidebar-icon">💬</span> Student Doubts</a>
+      <a href="teacher-announcements.html"><span class="sidebar-icon">📢</span> Announcements</a>
+      <a href="teacher-profile.html"><span class="sidebar-icon">☺</span> Teacher Profile</a>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1>Student Progress Tracker</h1>
+          <p>Search and monitor learner completion and quiz performance.</p>
+        </div>
+        <input id="student-search" type="search" placeholder="Search by name or ID..." style="padding:.55rem .85rem;border:1px solid #cbd5e1;border-radius:10px;min-width:220px" />
+      </div>
+
+      <div class="td-card">
+        <div style="overflow-x:auto">
+          <table class="td-table" id="students-table">
+            <thead>
+              <tr>
+                <th>Learner ID</th>
+                <th>Student Name</th>
+                <th>Enrolled Course</th>
+                <th>Progress</th>
+                <th>Quiz Score</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>STU-2026-01</code></td>
+                <td><strong>Aarav Mondal</strong></td>
+                <td>Data Entry & Computer Fundamentals</td>
+                <td><div class="td-progress-track"><div class="td-progress-fill" style="width:80%"></div></div><span>80%</span></td>
+                <td>85%</td>
+                <td><span class="td-badge info">On Track</span></td>
+              </tr>
+              <tr>
+                <td><code>STU-2026-02</code></td>
+                <td><strong>Priya Das</strong></td>
+                <td>Solar & Electrical Safety</td>
+                <td><div class="td-progress-track"><div class="td-progress-fill" style="width:100%"></div></div><span>100%</span></td>
+                <td>92%</td>
+                <td><span class="td-badge ok">Completed</span></td>
+              </tr>
+              <tr>
+                <td><code>STU-2026-03</code></td>
+                <td><strong>Rohan Patra</strong></td>
+                <td>Python Basics for Rural Youth</td>
+                <td><div class="td-progress-track"><div class="td-progress-fill" style="width:45%"></div></div><span>45%</span></td>
+                <td>78%</td>
+                <td><span class="td-badge warn">Needs Attention</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/teacher.js"></script>
+  <script src="../js/teacher-students.js"></script>
+</body>
+</html>

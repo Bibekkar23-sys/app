@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Dashboard — Graminova AI</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/teacher.css" />
+  <style>
+    body { background: #f8fafc; color: #0f172a; }
+    .dashboard-shell { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 64px); }
+    .main-content { padding: 1.5rem; opacity: 1; visibility: visible; }
+    .td-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .td-kpi { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.1rem 1.25rem; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .td-kpi span { display: block; font-size: 0.85rem; color: #64748b; margin-bottom: 0.35rem; }
+    .td-kpi strong { font-size: 1.65rem; color: #0f172a; }
+    .td-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.35rem; margin-bottom: 1.5rem; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .td-card h2 { font-size: 1.15rem; color: #0f172a; margin-bottom: 1rem; }
+    .td-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .td-table th { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; color: #64748b; padding: 0.7rem; border-bottom: 2px solid #e2e8f0; }
+    .td-table td { padding: 0.85rem 0.7rem; border-bottom: 1px solid #f1f5f9; color: #1e293b; vertical-align: middle; }
+    .td-progress-track { width: 110px; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 0.45rem; }
+    .td-progress-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #16a34a); border-radius: 999px; }
+    .td-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .td-badge.ok { background: #dcfce7; color: #166534; }
+    .td-badge.info { background: #e0f2fe; color: #075985; }
+    .td-badge.warn { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="teacher-dashboard.html">
+        <span class="brand-badge">GS</span>
+        <span>Graminova AI · Teacher</span>
+      </a>
+      <nav class="nav-links" aria-label="Teacher Navigation">
+        <a href="teacher-dashboard.html" class="active">Dashboard</a>
+        <a href="courses.html">Courses</a>
+        <button class="btn btn-outline btn-sm" id="teacher-logout-btn" type="button">Log Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="dashboard-shell">
+    <aside class="sidebar" aria-label="Teacher Sidebar">
+      <div class="sidebar-title">Teacher Space</div>
+      <a href="teacher-dashboard.html" class="active"><span class="sidebar-icon">⌂</span> Overview</a>
+      <a href="teacher-students.html"><span class="sidebar-icon">👥</span> Student Progress</a>
+      <a href="teacher-courses.html"><span class="sidebar-icon">▤</span> Courses & Lessons</a>
+      <a href="teacher-doubts.html"><span class="sidebar-icon">💬</span> Student Doubts</a>
+      <a href="teacher-announcements.html"><span class="sidebar-icon">📢</span> Announcements</a>
+      <a href="teacher-profile.html"><span class="sidebar-icon">☺</span> Teacher Profile</a>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header" id="overview">
+        <div>
+          <h1>Teacher Dashboard</h1>
+          <p id="teacher-welcome">Welcome back, Teacher.</p>
+        </div>
+      </div>
+
+      <div class="td-kpi-grid">
+        <div class="td-kpi"><span>Assigned Students</span><strong>24</strong></div>
+        <div class="td-kpi"><span>Active Courses</span><strong>6</strong></div>
+        <div class="td-kpi"><span>Avg Class Quiz</span><strong>86%</strong></div>
+        <div class="td-kpi"><span>Pending Doubts</span><strong id="pending-doubts-count">2</strong></div>
+      </div>
+
+      <div class="td-card" id="students">
+        <h2>Student Progress Tracker</h2>
+        <div style="overflow-x:auto">
+          <table class="td-table">
+            <thead>
+              <tr>
+                <th>Learner ID</th>
+                <th>Student Name</th>
+                <th>Enrolled Course</th>
+                <th>Progress</th>
+                <th>Quiz Score</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>STU-2026-01</code></td>
+                <td><strong>Aarav Mondal</strong></td>
+                <td>Data Entry & Computer Fundamentals</td>
+                <td>
+                  <div class="td-progress-track"><div class="td-progress-fill" style="width:80%"></div></div>
+                  <span>80%</span>
+                </td>
+                <td>85%</td>
+                <td><span class="td-badge info">On Track</span></td>
+              </tr>
+              <tr>
+                <td><code>STU-2026-02</code></td>
+                <td><strong>Priya Das</strong></td>
+                <td>Solar & Electrical Safety</td>
+                <td>
+                  <div class="td-progress-track"><div class="td-progress-fill" style="width:100%"></div></div>
+                  <span>100%</span>
+                </td>
+                <td>92%</td>
+                <td><span class="td-badge ok">Completed</span></td>
+              </tr>
+              <tr>
+                <td><code>STU-2026-03</code></td>
+                <td><strong>Rohan Patra</strong></td>
+                <td>Python Basics for Rural Youth</td>
+                <td>
+                  <div class="td-progress-track"><div class="td-progress-fill" style="width:45%"></div></div>
+                  <span>45%</span>
+                </td>
+                <td>78%</td>
+                <td><span class="td-badge warn">Needs Attention</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="td-card" id="doubts">
+        <h2>Student Doubts Queue</h2>
+        <ul class="activity-list" id="doubts-list">
+          <li>
+            <div>
+              <strong>Aarav Mondal (STU-2026-01)</strong>
+              <span>Question on "Spreadsheet Formulas" — How to use SUMIF for village ledger?</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" type="button" data-resolve-doubt>Mark Resolved</button>
+          </li>
+          <li>
+            <div>
+              <strong>Rohan Patra (STU-2026-03)</strong>
+              <span>Question on "Python Loops" — Difference between for and while loop?</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" type="button" data-resolve-doubt>Mark Resolved</button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="td-card" id="announcements">
+        <h2>Post Class Announcement</h2>
+        <form id="teacher-announcement-form" style="display:flex;gap:.75rem;flex-wrap:wrap">
+          <input id="announcement-input" type="text" placeholder="e.g., Live doubt-clearing session tomorrow at 5 PM" style="flex:1;min-width:220px;padding:.6rem .85rem;border:1px solid #cbd5e1;border-radius:10px" required />
+          <button class="btn btn-primary" type="submit">Post Announcement</button>
+        </form>
+        <ul class="activity-list" id="announcement-list" style="margin-top:1rem"></ul>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/teacher.js"></script>
+</body>
+</html>

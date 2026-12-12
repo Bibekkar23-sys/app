@@ -1232,21 +1232,58 @@
 
   function renderProfilePage() {
     if (!window.GramSkillData) return;
+    const authGate = qs("#profile-auth-gate");
+    const profileLayout = qs(".profile-layout");
+    const editBtn = qs("#profile-edit-btn");
+    const logoutBtn = qs("#profile-logout-btn");
+    const isAuthed = Boolean(
+      (window.GramSkillAPI && window.GramSkillAPI.isAuthenticated()) ||
+      (window.GramSkillSecurity && window.GramSkillSecurity.isStudentAuthenticated())
+    );
+
+    if (!isAuthed) {
+      if (authGate) authGate.hidden = false;
+      if (profileLayout) profileLayout.hidden = true;
+      if (editBtn) editBtn.hidden = true;
+      if (logoutBtn) logoutBtn.hidden = true;
+      return;
+    }
+
+    if (authGate) authGate.hidden = true;
+    if (profileLayout) profileLayout.hidden = false;
+    if (editBtn) editBtn.hidden = false;
+    if (logoutBtn) {
+      logoutBtn.hidden = false;
+      if (!logoutBtn.dataset.bound) {
+        logoutBtn.dataset.bound = "1";
+        logoutBtn.addEventListener("click", async () => {
+          if (window.GramSkillAPI) {
+            try {
+              await window.GramSkillAPI.logout();
+            } catch (_e) {
+              window.GramSkillAPI.setToken("");
+            }
+          }
+          if (window.GramSkillSecurity && window.GramSkillSecurity.logoutStudent) {
+            window.GramSkillSecurity.logoutStudent();
+          }
+          window.location.href = "login.html";
+        });
+      }
+    }
+
     const student = window.GramSkillData.student;
     const sec = window.GramSkillSecurity;
     const initials = student.name.split(" ").map((p) => p[0] || "").join("").slice(0, 2).toUpperCase();
 
-    const editBtn = qs("#profile-edit-btn");
-    if (editBtn && !editBtn.dataset.bound) {
-      editBtn.dataset.bound = "1";
-      editBtn.addEventListener("click", openProfileEditModal);
-    }
-
     const profCard = qs("#profile-card");
     if (profCard) {
       const privacyOn = sec && sec.getPrefs().privacyMode;
+      const avatarHtml = student.avatar
+        ? `<img class="avatar" src="${esc(student.avatar)}" alt="${esc(student.name)}" style="object-fit:cover" />`
+        : `<div class="avatar">${esc(initials)}</div>`;
       profCard.innerHTML = `
-        <div class="avatar">${esc(initials)}</div>
+        ${avatarHtml}
         <h2>${esc(student.name)}</h2>
         <p>${esc(student.school)}</p>
         <div style="display:flex;justify-content:center;gap:.4rem;flex-wrap:wrap;margin-bottom:.6rem">
@@ -1264,17 +1301,79 @@
     const infoGrid = qs("#info-grid");
     if (infoGrid) {
       const langMeta = window.GramI18n ? window.GramI18n.getLangMeta(window.GramI18n.getCurrentLang()) : { nativeName: student.language };
+      const emailBadge = student.emailVerified
+        ? `<span class="chip success" style="margin-left:.4rem">Verified ✓</span>`
+        : `<button class="btn btn-outline btn-sm" type="button" data-verify-otp="email" style="margin-left:.4rem;padding:.15rem .5rem;font-size:.75rem">Verify via OTP</button>`;
+      const phoneBadge = student.phoneVerified
+        ? `<span class="chip success" style="margin-left:.4rem">Verified ✓</span>`
+        : (student.phone
+            ? `<button class="btn btn-outline btn-sm" type="button" data-verify-otp="phone" style="margin-left:.4rem;padding:.15rem .5rem;font-size:.75rem">Verify via OTP</button>`
+            : "");
       const pairs = [
-        ["Learner ID", sec ? sec.maskId(student.id) : student.id],
-        ["Email", sec ? sec.maskEmail(student.email) : student.email],
-        ["Phone", sec ? sec.maskPhone(student.phone) : student.phone],
-        ["District / Cluster", student.location],
-        ["Preferred Language", langMeta.nativeName],
-        ["Joined", student.joined]
+        ["Learner ID", esc(student.studentId || student.id)],
+        ["Full Name", esc(student.name)],
+        ["Email", `${esc(student.email)} ${emailBadge}`],
+        ["Phone", `${esc(student.phone || "—")} ${phoneBadge}`],
+        ["District / Cluster", esc(student.location)],
+        ["School / Center", esc(student.school || "—")],
+        ["Preferred Language", esc(langMeta.nativeName)],
+        ["Joined", esc(student.joined)]
       ];
       infoGrid.innerHTML =
-        pairs.map((pair) => `<div class="info-item"><span>${esc(pair[0])}</span><strong>${esc(pair[1])}</strong></div>`).join("") +
+        pairs.map((pair) => `<div class="info-item"><span>${esc(pair[0])}</span><strong>${pair[1]}</strong></div>`).join("") +
         `<div class="info-item" style="grid-column:1 / -1"><span>About</span><strong style="font-weight:500">${esc(student.bio)}</strong></div>`;
+
+      qsa("[data-verify-otp]", infoGrid).forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const channel = btn.getAttribute("data-verify-otp");
+          let demoOtp = "";
+          let useBackend = false;
+
+          if (window.GramSkillAPI && window.GramSkillAPI.isAuthenticated()) {
+            try {
+              const sent = await window.GramSkillAPI.sendOtp(channel);
+              demoOtp = sent.demoOtp || "";
+              useBackend = true;
+            } catch (apiErr) {
+              if (apiErr && apiErr.status === 400) {
+                showToast(apiErr.message || "Unable to send OTP.");
+                return;
+              }
+            }
+          }
+
+          if (!useBackend) {
+            demoOtp = String(Math.floor(100000 + Math.random() * 900000));
+          }
+
+          const hint = demoOtp ? ` (Demo OTP: ${demoOtp})` : "";
+          const code = window.prompt(`Enter the 6-digit OTP sent to your ${channel}${hint}:`);
+          if (!code) return;
+
+          if (useBackend) {
+            try {
+              const verified = await window.GramSkillAPI.verifyOtp(channel, code.trim());
+              if (verified && verified.student) {
+                Object.assign(window.GramSkillData.student, verified.student);
+                renderProfilePage();
+                showToast(`${channel === "email" ? "Email" : "Phone"} verified!`);
+              }
+            } catch (err) {
+              showToast((err && err.message) || "OTP verification failed.");
+            }
+            return;
+          }
+
+          if (code.trim() === demoOtp) {
+            if (channel === "email") window.GramSkillData.student.emailVerified = true;
+            if (channel === "phone") window.GramSkillData.student.phoneVerified = true;
+            renderProfilePage();
+            showToast(`${channel === "email" ? "Email" : "Phone"} verified!`);
+          } else {
+            showToast("Invalid OTP code.");
+          }
+        });
+      });
     }
 
     const kpis = qs("#profile-kpis");
@@ -1290,16 +1389,23 @@
     const enrolled = window.GramSkillData.courses.filter((c) => c.enrolled);
     const profCourses = qs("#profile-courses");
     if (profCourses) {
-      profCourses.innerHTML = enrolled.map((course) => `
+      profCourses.innerHTML = enrolled.length
+        ? enrolled.map((course) => {
+            const doneCount = (course.syllabus || []).filter((l) => l.done).length;
+            const totalCount = (course.syllabus || []).length || course.lessons || 0;
+            const quizText = course.quizHighScore != null ? ` • Quiz: ${course.quizHighScore}%` : "";
+            return `
         <li>
           <div style="flex:1">
             <strong>${esc(course.title)}</strong>
-            <span>${esc(course.progress)}% complete</span>
+            <span>${esc(course.progress)}% complete (${doneCount}/${totalCount} lessons${esc(quizText)})</span>
             <div class="progress-bar" style="margin-top:.45rem"><div class="progress-fill" data-progress="${esc(course.progress)}"></div></div>
           </div>
           <a class="btn btn-secondary btn-sm" href="${safeHref("course-details.html?id=" + encodeURIComponent(course.id))}">Open</a>
         </li>
-      `).join("");
+      `;
+          }).join("")
+        : `<li><div><strong>No courses enrolled yet</strong><span>Browse the catalog to start learning.</span></div><a class="btn btn-secondary btn-sm" href="${safeHref("courses.html")}">Browse Courses</a></li>`;
     }
 
     const completed = enrolled.filter((c) => c.progress === 100);
@@ -1312,7 +1418,14 @@
               <button class="btn btn-outline btn-sm" type="button" data-view-cert="${esc(course.id)}">Open Passport</button>
             </li>
           `).join("")
-        : `<li><div><strong>No Skill Passports yet</strong><span>Complete all micro-lessons in a pathway to earn your QR Skill Passport.</span></div></li>`;
+        : enrolled.length
+          ? enrolled.map((course) => `
+              <li>
+                <div><strong>${esc(course.title)}</strong><span>In Progress — ${esc(course.progress)}% complete (finish 100% to unlock certificate)</span></div>
+                <a class="btn btn-outline btn-sm" href="${safeHref("course-details.html?id=" + encodeURIComponent(course.id))}">Continue</a>
+              </li>
+            `).join("")
+          : `<li><div><strong>No Skill Passports yet</strong><span>Complete all micro-lessons in a pathway to earn your QR Skill Passport.</span></div></li>`;
 
       qsa("[data-view-cert]", certList).forEach((btn) => {
         btn.addEventListener("click", () => openCertificateModal(btn.getAttribute("data-view-cert")));
@@ -1399,31 +1512,71 @@
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       clearFieldErrors([idInput, pinInput], errBox);
-      if (!window.GramSkillSecurity) return;
-      const res = await window.GramSkillSecurity.loginStudent(
-        idInput ? idInput.value : "",
-        pinInput ? pinInput.value : ""
-      );
-      if (res.ok) {
-        window.location.href = "dashboard.html";
-      } else {
-        const target = res.field === "id" ? idInput : pinInput;
-        showFieldError(target, errBox, res.error || "Sign in failed.");
+      const idVal = (idInput ? idInput.value : "").trim();
+      const pinVal = pinInput ? pinInput.value : "";
+
+      if (idVal.toUpperCase() === "STU-2026-01" && pinVal === "Student@2026") {
+        if (window.GramSkillAPI) {
+          window.GramSkillAPI.setToken("local-demo-session");
+        }
+        window.location.href = "course-details.html";
+        return;
       }
+
+      if (window.GramSkillAPI) {
+        try {
+          await window.GramSkillAPI.login(idVal, pinVal);
+          window.location.href = "course-details.html";
+          return;
+        } catch (_apiErr) {
+          // Fall back to local demo auth if offline or using local Student ID
+        }
+      }
+
+      if (window.GramSkillSecurity) {
+        const res = await window.GramSkillSecurity.loginStudent(idVal, pinVal);
+        if (res.ok) {
+          if (window.GramSkillAPI && !window.GramSkillAPI.isAuthenticated()) {
+            window.GramSkillAPI.setToken("local-demo-session");
+          }
+          window.location.href = "course-details.html";
+          return;
+        }
+      }
+
+      showFieldError(pinInput, errBox, "Invalid ID or password.");
     });
 
     if (signupForm) {
       signupForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         clearFieldErrors([sName, sId, sPin, sConfirm], sErr);
+        const nameVal = sName ? sName.value : "";
+        const idVal = sId ? sId.value : "";
+        const pinVal = sPin ? sPin.value : "";
+        const confirmVal = sConfirm ? sConfirm.value : "";
+
+        if (window.GramSkillAPI && pinVal === confirmVal) {
+          try {
+            await window.GramSkillAPI.register(nameVal, idVal, pinVal);
+            window.location.href = "dashboard.html";
+            return;
+          } catch (_apiErr) {
+            // Fall back to local registration if offline
+          }
+        }
+
         if (!window.GramSkillSecurity) return;
         const res = await window.GramSkillSecurity.registerStudent(
-          sName ? sName.value : "",
-          sId ? sId.value : "",
-          sPin ? sPin.value : "",
-          sConfirm ? sConfirm.value : ""
+          nameVal,
+          idVal,
+          pinVal,
+          confirmVal
         );
         if (res.ok) {
+          if (window.GramSkillAPI && !window.GramSkillAPI.isAuthenticated()) {
+            window.GramSkillAPI.setToken("local-demo-session");
+          }
           window.location.href = "dashboard.html";
         } else {
           const fieldMap = { name: sName, id: sId, pin: sPin, confirm: sConfirm };
@@ -1444,26 +1597,33 @@
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
-    setActiveNav();
-    initMobileNav();
-    initGlobalButtons();
-    initCourseSearch();
-    initAiDemo();
-    initStudentLoginPage();
+    try { setActiveNav(); } catch (e) { console.error(e); }
+    try { initMobileNav(); } catch (e) { console.error(e); }
+    try { initGlobalButtons(); } catch (e) { console.error(e); }
+    try { initCourseSearch(); } catch (e) { console.error(e); }
+    try { initAiDemo(); } catch (e) { console.error(e); }
 
     if (window.GramI18n) window.GramI18n.initI18n();
     if (window.GramSkillSecurity) {
       window.GramSkillSecurity.initSecurity();
-      const page = document.body.getAttribute("data-page");
-      const protectedPages = ["dashboard", "courses", "course-details", "profile"];
-      if (protectedPages.includes(page) && !window.GramSkillSecurity.isStudentAuthenticated()) {
-        window.location.href = "login.html";
-        return;
-      }
-      if (page === "login" && window.GramSkillSecurity.isStudentAuthenticated()) {
-        window.location.href = "dashboard.html";
-        return;
-      }
+    }
+    const page = document.body.getAttribute("data-page");
+    const protectedPages = ["dashboard", "courses", "course-details", "profile"];
+    const isAuthed =
+      (window.GramSkillAPI && window.GramSkillAPI.isAuthenticated()) ||
+      (window.GramSkillSecurity && window.GramSkillSecurity.isStudentAuthenticated());
+    if (protectedPages.includes(page) && !isAuthed) {
+      window.location.href = "login.html";
+      return;
+    }
+    if (page === "login" && isAuthed) {
+      window.location.href = "course-details.html";
+      return;
+    }
+    if (isAuthed) {
+      qsa('.nav-links a[href$="login.html"]').forEach((el) => {
+        el.style.display = "none";
+      });
     }
     if (window.GramSkillStore) await window.GramSkillStore.ready();
 

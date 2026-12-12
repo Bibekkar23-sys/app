@@ -643,7 +643,45 @@
     } catch (_e) {
       runtimeState = buildInitialState();
     }
+
+    try {
+      const currentRaw = localStorage.getItem("graminova_current_user");
+      if (currentRaw) {
+        const current = JSON.parse(currentRaw);
+        if (current && typeof current === "object") {
+          if (current.name) runtimeState.student.name = current.name;
+          if (current.email) runtimeState.student.email = current.email;
+          if (current.studentId) runtimeState.student.studentId = current.studentId;
+          if (current.phone && !String(current.phone).includes("@")) {
+            runtimeState.student.phone = current.phone;
+          }
+          if (current.location) runtimeState.student.location = current.location;
+          if (current.school) runtimeState.student.school = current.school;
+        }
+      }
+    } catch (_curErr) {}
+
+    if (runtimeState.student.phone && String(runtimeState.student.phone).includes("@")) {
+      runtimeState.student.phone = "";
+    }
+
     hydrateRuntimeToWindow();
+
+    if (window.GramSkillAPI && window.GramSkillAPI.isAuthenticated()) {
+      try {
+        const remote = await window.GramSkillAPI.getState();
+        if (remote && remote.student) {
+          runtimeState.student = Object.assign({}, runtimeState.student, remote.student);
+          if (Array.isArray(remote.enrolledIds)) runtimeState.enrolledIds = remote.enrolledIds;
+          if (remote.completedLessons) runtimeState.completedLessons = remote.completedLessons;
+          if (remote.quizScores) runtimeState.quizScores = remote.quizScores;
+          hydrateRuntimeToWindow();
+          await persistState();
+        }
+      } catch (_apiErr) {
+        // Offline or expired token: keep local cache
+      }
+    }
   }
 
   function addActivity(title, tag) {
@@ -662,6 +700,9 @@
       const c = DEFAULT_COURSES.find((x) => x.id === courseId);
       if (c) addActivity("Enrolled: " + c.title, "Course");
       await persistState();
+      if (window.GramSkillAPI && window.GramSkillAPI.isAuthenticated()) {
+        window.GramSkillAPI.setEnroll(courseId, true).catch(() => {});
+      }
       return true;
     }
     return false;
@@ -686,14 +727,21 @@
       list.splice(idxPos, 1);
     }
     await persistState();
+    if (window.GramSkillAPI && window.GramSkillAPI.isAuthenticated()) {
+      window.GramSkillAPI.setProgress(courseId, lessonIndex, shouldBeDone).catch(() => {});
+    }
   }
 
   async function recordQuizResult(courseId, pct) {
     const prev = runtimeState.quizScores[courseId] || 0;
-    runtimeState.quizScores[courseId] = Math.max(prev, Math.round(pct));
+    const score = Math.round(pct);
+    runtimeState.quizScores[courseId] = Math.max(prev, score);
     const c = DEFAULT_COURSES.find((x) => x.id === courseId);
-    if (c) addActivity(`Assessment (${Math.round(pct)}%): ${c.title}`, "Quiz");
+    if (c) addActivity(`Assessment (${score}%): ${c.title}`, "Quiz");
     await persistState();
+    if (window.GramSkillAPI && window.GramSkillAPI.isAuthenticated()) {
+      window.GramSkillAPI.saveQuizScore(courseId, score).catch(() => {});
+    }
   }
 
   async function toggleOfflinePack(courseId) {
@@ -735,8 +783,18 @@
     if (patch.school) runtimeState.student.school = san(patch.school, 90);
     if (patch.bio) runtimeState.student.bio = san(patch.bio, 280);
     if (patch.language) runtimeState.student.language = san(patch.language, 40);
+    if (typeof patch.avatar === "string" && patch.avatar.startsWith("data:image/")) {
+      runtimeState.student.avatar = patch.avatar.slice(0, 250000);
+    }
     addActivity("Updated profile details", "Account");
     await persistState();
+    if (window.GramSkillAPI && window.GramSkillAPI.isAuthenticated()) {
+      try {
+        await window.GramSkillAPI.updateProfile(runtimeState.student);
+      } catch (_e) {
+        // Offline or local demo session: keep localStorage changes
+      }
+    }
   }
 
   function isLowDataMode() {

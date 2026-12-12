@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Courses & Lessons — Teacher Portal</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/teacher.css" />
+  <style>
+    body { background: #f8fafc; color: #0f172a; }
+    .dashboard-shell { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 64px); }
+    .main-content { padding: 1.5rem; opacity: 1; visibility: visible; }
+    .td-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.35rem; margin-bottom: 1.5rem; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .td-card h2 { font-size: 1.15rem; color: #0f172a; margin-bottom: 1rem; }
+    .td-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; align-items: start; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="teacher-dashboard.html">
+        <span class="brand-badge">GS</span>
+        <span>Graminova AI · Teacher</span>
+      </a>
+      <nav class="nav-links" aria-label="Teacher Navigation">
+        <a href="teacher-dashboard.html">Overview</a>
+        <a href="teacher-students.html">Students</a>
+        <a href="teacher-courses.html" class="active">Courses</a>
+        <button class="btn btn-outline btn-sm" id="teacher-logout-btn" type="button">Log Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="dashboard-shell">
+    <aside class="sidebar" aria-label="Teacher Sidebar">
+      <div class="sidebar-title">Teacher Space</div>
+      <a href="teacher-dashboard.html"><span class="sidebar-icon">⌂</span> Overview</a>
+      <a href="teacher-students.html"><span class="sidebar-icon">👥</span> Student Progress</a>
+      <a href="teacher-courses.html" class="active"><span class="sidebar-icon">▤</span> Courses & Lessons</a>
+      <a href="teacher-doubts.html"><span class="sidebar-icon">💬</span> Student Doubts</a>
+      <a href="teacher-announcements.html"><span class="sidebar-icon">📢</span> Announcements</a>
+      <a href="teacher-profile.html"><span class="sidebar-icon">☺</span> Teacher Profile</a>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1>Courses & Micro-Lessons</h1>
+          <p>Manage assigned courses and add 5–7 minute offline-ready micro-lessons.</p>
+        </div>
+      </div>
+
+      <div class="td-grid-2">
+      <div class="td-card">
+        <h2>Add Micro-Lesson</h2>
+        <form id="add-lesson-form" class="td-form" style="max-width:600px">
+          <div class="form-group">
+            <label for="lesson-course">Course</label>
+            <select id="lesson-course">
+              <option>Data Entry & Computer Fundamentals</option>
+              <option>Solar & Electrical Safety</option>
+              <option>Python Basics for Rural Youth</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="lesson-title">Lesson Title</label>
+            <input id="lesson-title" type="text" placeholder="e.g., Creating Village Ledger in Spreadsheets" required />
+          </div>
+          <div class="form-group">
+            <label for="lesson-duration">Duration</label>
+            <input id="lesson-duration" type="text" value="6 min" required />
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:fit-content">Add Micro-Lesson</button>
+        </form>
+      </div>
+
+      <div class="td-grid-2">
+      <div class="td-card">
+        <h2>Recent Micro-Lessons</h2>
+        <ul class="activity-list" id="teacher-lessons-list">
+          <li><div><strong>Data Entry & Computer Fundamentals</strong><span>Introduction to Computers · 6 min</span></div></li>
+          <li><div><strong>Solar & Electrical Safety</strong><span>Home Wiring & Earthing Basics · 7 min</span></div></li>
+          <li><div><strong>Python Basics for Rural Youth</strong><span>Variables & Loops · 6 min</span></div></li>
+        </ul>
+      </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/teacher.js"></script>
+</body>
+</html>

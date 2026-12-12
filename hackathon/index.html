@@ -8,6 +8,7 @@
   <title>SkillSetu · Graminova AI | Local-Language Micro-Learning & Skill Passport</title>
   <meta name="description" content="SkillSetu delivers 5–7 minute offline-first, voice-enabled skill pathways in Odia, Hindi, English, and all 22 Scheduled Indian Languages with a QR Skill Passport." />
   <link rel="stylesheet" href="css/styles.css" />
+  <script src="js/auth-gate.js"></script>
 </head>
 <body data-page="home">
   <header class="navbar">
@@ -31,7 +32,6 @@
         <select id="language-select" class="lang-select" aria-label="Language"></select>
         <button class="btn btn-outline btn-sm" type="button" data-open-lang-picker="true" title="Browse all 23 Indian languages">🌐 <span id="active-lang-badge">23</span></button>
         <button class="btn btn-outline btn-sm" type="button" data-open-security="true" data-i18n="nav.security">🛡️ Security</button>
-        <a class="btn btn-primary btn-sm" href="pages/dashboard.html" data-i18n="nav.dashboard">Dashboard</a>
         <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" type="button">
           <span></span><span></span><span></span>
         </button>
@@ -259,6 +259,7 @@
 
   <script src="js/security.js"></script>
   <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
 </body>
