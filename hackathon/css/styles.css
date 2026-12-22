@@ -2151,3 +2151,17 @@ body {
 .page-header h1 {
   letter-spacing: -0.02em;
 }
+
+/* Prevent horizontal page overflow */
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+.app-shell,
+.main-content {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}

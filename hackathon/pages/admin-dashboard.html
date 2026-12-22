@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>Admin Overview | SkillSetu · Graminova AI</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <a class="admin-brand" href="../index.html">
+        <div class="admin-brand-mark">S</div>
+        <span>SkillSetu Admin</span>
+      </a>
+
+      <input type="search" id="admin-sidebar-search" class="admin-search" placeholder="Search..." aria-label="Search admin" />
+
+      <div class="admin-nav-group">
+        <div class="admin-nav-label">Monitoring</div>
+        <button class="admin-nav-btn active" type="button" data-admin-tab="overview">⌂ Overview</button>
+        <button class="admin-nav-btn" type="button" data-admin-tab="students">🎓 Students</button>
+        <button class="admin-nav-btn" type="button" data-admin-tab="teachers">👩‍🏫 Teachers</button>
+      </div>
+
+      <div class="admin-nav-group">
+        <div class="admin-nav-label">Activity & Progress</div>
+        <button class="admin-nav-btn" type="button" data-admin-tab="progress">📈 Student Progress</button>
+        <button class="admin-nav-btn" type="button" data-admin-tab="activity">⚡ Teacher Activity</button>
+        <button class="admin-nav-btn" type="button" data-admin-tab="reports">📄 Reports</button>
+      </div>
+
+      <div class="admin-nav-group" style="margin-top:auto">
+        <div class="admin-nav-label">System</div>
+        <a class="admin-nav-btn" href="login.html">🔒 Logout</a>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <h1 id="admin-page-title">Overview</h1>
+        <div class="admin-date-pill" id="admin-date-pill">Today · Live Monitoring</div>
+      </div>
+
+      <!-- OVERVIEW TAB -->
+      <section class="admin-tab-panel active" id="tab-overview">
+        <div class="admin-kpi-grid">
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-title">Total Students</div>
+            <div class="admin-kpi-value" id="kpi-students">1,248</div>
+            <div class="admin-kpi-delta delta-up">↑ +12% vs last period</div>
+          </div>
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-title">Active Teachers</div>
+            <div class="admin-kpi-value" id="kpi-teachers">42</div>
+            <div class="admin-kpi-delta delta-up">↑ +8% vs last period</div>
+          </div>
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-title">Avg Course Progress</div>
+            <div class="admin-kpi-value">74.6%</div>
+            <div class="admin-kpi-delta delta-flat">→ Steady this week</div>
+          </div>
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-title">Open Doubts</div>
+            <div class="admin-kpi-value">19</div>
+            <div class="admin-kpi-delta delta-down">↓ -5% vs last period</div>
+          </div>
+        </div>
+
+        <div class="admin-charts-2col">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h3>Monthly Learning Activity Trend</h3>
+              <span class="admin-card-sub">Students vs Teachers</span>
+            </div>
+            <svg viewBox="0 0 420 150" width="100%" height="150" aria-label="Monthly Learning Activity Trend">
+              <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="20,110 75,70 130,90 185,55 240,78 295,42 350,35 400,25" />
+              <polyline fill="none" stroke="#0d9488" stroke-width="2.5" points="20,125 75,112 130,118 185,95 240,104 295,82 350,76 400,68" />
+            </svg>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h3>Monthly Completion Overview</h3>
+              <span class="admin-card-sub">Modules Completed</span>
+            </div>
+            <svg viewBox="0 0 420 150" width="100%" height="150" aria-label="Monthly Completion Overview">
+              <rect x="25" y="75" width="28" height="60" rx="6" fill="#2563eb" />
+              <rect x="75" y="90" width="28" height="45" rx="6" fill="#2563eb" />
+              <rect x="125" y="60" width="28" height="75" rx="6" fill="#2563eb" />
+              <rect x="175" y="30" width="28" height="105" rx="6" fill="#2563eb" />
+              <rect x="225" y="85" width="28" height="50" rx="6" fill="#2563eb" />
+              <rect x="275" y="50" width="28" height="85" rx="6" fill="#2563eb" />
+              <rect x="325" y="42" width="28" height="93" rx="6" fill="#93c5fd" />
+              <rect x="375" y="35" width="28" height="100" rx="6" fill="#93c5fd" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="admin-charts-3col">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h3>Course Completion</h3>
+              <span class="admin-card-sub">Top Pathways</span>
+            </div>
+            <svg viewBox="0 0 260 130" width="100%" height="130" aria-label="Course Completion">
+              <rect x="18" y="45" width="26" height="70" rx="8" fill="#0d9488" />
+              <rect x="62" y="25" width="26" height="90" rx="8" fill="#0d9488" />
+              <rect x="106" y="65" width="26" height="50" rx="8" fill="#0d9488" />
+              <rect x="150" y="18" width="26" height="97" rx="8" fill="#0d9488" />
+              <rect x="194" y="48" width="26" height="67" rx="8" fill="#0d9488" />
+            </svg>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h3>Weekly Engagement</h3>
+              <span class="admin-card-sub">Sun – Sat</span>
+            </div>
+            <svg viewBox="0 0 260 130" width="100%" height="130" aria-label="Weekly Engagement">
+              <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="15,95 55,60 95,78 135,38 175,72 215,48 245,32" />
+            </svg>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h3>Engagement Trends</h3>
+              <span class="admin-card-sub">Monthly %</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; font-size:0.82rem">
+              <div><span>Aug</span> <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div> <strong>80%</strong></div>
+              <div><span>Jul</span> <div class="progress-bar"><div class="progress-fill" style="width:44%"></div></div> <strong>44%</strong></div>
+              <div><span>Jun</span> <div class="progress-bar"><div class="progress-fill" style="width:82%"></div></div> <strong>82%</strong></div>
+              <div><span>May</span> <div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div> <strong>70%</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDENTS TAB -->
+      <section class="admin-tab-panel" id="tab-students">
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <div>
+              <h3>Student Directory & Status</h3>
+              <span class="admin-card-sub">Live student monitoring</span>
+            </div>
+            <input type="search" class="admin-search" style="max-width:240px" data-tab-search="students" placeholder="Search by name or ID..." aria-label="Search students" />
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Student</th>
+                  <th>Course</th>
+                  <th>Progress</th>
+                  <th>Quiz Avg</th>
+                  <th>Status</th>
+                  <th>Assigned Teacher</th>
+                </tr>
+              </thead>
+              <tbody id="admin-students-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEACHERS TAB -->
+      <section class="admin-tab-panel" id="tab-teachers">
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <div>
+              <h3>Teachers & Mentors</h3>
+              <span class="admin-card-sub">Assigned courses & responsiveness</span>
+            </div>
+            <input type="search" class="admin-search" style="max-width:240px" data-tab-search="teachers" placeholder="Search by name or ID..." aria-label="Search teachers" />
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Teacher ID</th>
+                  <th>Teacher</th>
+                  <th>Department</th>
+                  <th>Students</th>
+                  <th>Assigned Students</th>
+                  <th>Doubts Resolved</th>
+                  <th>Rating</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-teachers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDENT PROGRESS TAB -->
+      <section class="admin-tab-panel" id="tab-progress">
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <div>
+              <h3>Student Progress & Module Completion</h3>
+              <span class="admin-card-sub">Assessment & lesson tracking</span>
+            </div>
+            <input type="search" class="admin-search" style="max-width:240px" data-tab-search="progress" placeholder="Search by name or ID..." aria-label="Search student progress" />
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Student</th>
+                  <th>Modules Completed</th>
+                  <th>Last Active</th>
+                  <th>Completion</th>
+                </tr>
+              </thead>
+              <tbody id="admin-progress-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEACHER ACTIVITY TAB -->
+      <section class="admin-tab-panel" id="tab-activity">
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <div>
+              <h3>Recent Teacher Activity</h3>
+              <span class="admin-card-sub">Announcements, doubt replies & updates</span>
+            </div>
+            <input type="search" class="admin-search" style="max-width:240px" data-tab-search="activity" placeholder="Search by name or ID..." aria-label="Search teacher activity" />
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Teacher ID</th>
+                  <th>Teacher</th>
+                  <th>Action</th>
+                  <th>Target</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="admin-activity-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS TAB -->
+      <section class="admin-tab-panel" id="tab-reports">
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <h3>Platform Summary Report</h3>
+            <span class="admin-card-sub">Generated from current monitoring data</span>
+          </div>
+          <p style="color:var(--admin-muted); font-size:0.9rem; margin-top:0">
+            Overall student completion stands at <strong>74.6%</strong> across active micro-pathways, with <strong>42 active teachers</strong> resolving doubts in an average of 2.4 hours.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../js/admin.js"></script>
+</body>
+</html>

@@ -311,7 +311,7 @@
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.token) {
             if (window.GramSkillAPI) window.GramSkillAPI.setToken(data.token);
-            window.location.href = "dashboard.html";
+            window.location.href = "admin-dashboard.html";
             return;
           }
           if (res.status === 401) {
@@ -324,7 +324,7 @@
 
         if (userVal === "admin" && passVal === "admin123") {
           if (window.GramSkillAPI) window.GramSkillAPI.setToken("admin-demo-session");
-          window.location.href = "dashboard.html";
+          window.location.href = "admin-dashboard.html";
           return;
         }
 

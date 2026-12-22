@@ -747,10 +747,10 @@
   async function toggleOfflinePack(courseId) {
     const idx = runtimeState.offlinePacks.indexOf(courseId);
     let saved = false;
+    const c = DEFAULT_COURSES.find((x) => x.id === courseId);
     if (idx === -1) {
       runtimeState.offlinePacks.push(courseId);
       saved = true;
-      const c = DEFAULT_COURSES.find((x) => x.id === courseId);
       if (c) addActivity("Downloaded offline pack: " + c.title, "Offline");
     } else {
       runtimeState.offlinePacks.splice(idx, 1);

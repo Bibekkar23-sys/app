@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillBridge — Digital Education &amp; Skill Development Prototype</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Main Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">SB</div>
+        <div>
+          <div class="brand-name">SkillBridge</div>
+          <div class="brand-tag">Digital Education Lab</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item is-active" data-view="dashboard" type="button">
+          <span class="nav-icon" aria-hidden="true">⌂</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="tracks" type="button">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span>Learning Tracks</span>
+        </button>
+        <button class="nav-item" data-view="diagnostic" type="button">
+          <span class="nav-icon" aria-hidden="true">◎</span>
+          <span>Skill Diagnostic</span>
+        </button>
+        <button class="nav-item" data-view="credentials" type="button">
+          <span class="nav-icon" aria-hidden="true">★</span>
+          <span>Badges &amp; Certificates</span>
+        </button>
+        <button class="nav-item" data-view="community" type="button">
+          <span class="nav-icon" aria-hidden="true">⇄</span>
+          <span>Mentors &amp; Peer Hub</span>
+        </button>
+        <a class="nav-item" href="downloads.html" style="text-decoration:none;">
+          <span class="nav-icon" aria-hidden="true">↓</span>
+          <span>Downloads</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="inclusion-card">
+          <div class="inclusion-title">Digital Inclusion Mode</div>
+          <p class="inclusion-desc">
+            Optimize layout for slow connections and prioritize offline-saved lessons.
+          </p>
+          <label class="toggle-row">
+            <input type="checkbox" id="lowBandwidthToggle" />
+            <span>Low-Bandwidth Mode</span>
+          </label>
+        </div>
+
+        <a class="btn btn-secondary btn-sm full-width" href="admin-login.html" style="text-decoration:none;">
+          Admin Portal
+        </a>
+
+        <button class="btn btn-ghost btn-sm full-width" id="resetDemoBtn" type="button">
+          Reset Demo Progress
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="Toggle navigation menu"
+          >
+            ☰
+          </button>
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              id="globalSearch"
+              placeholder="Search skills, tracks, or lessons..."
+              aria-label="Search skills, tracks, or lessons"
+            />
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="stat-pill" title="Current Learning Streak">
+            <span class="dot dot-amber"></span>
+            <span id="headerStreak">4d streak</span>
+          </div>
+          <div class="stat-pill" title="Total Experience Points">
+            <span class="dot dot-teal"></span>
+            <span id="headerXp">50 XP</span>
+          </div>
+          <button class="profile-chip" id="editProfileBtn" type="button" title="Edit learner profile">
+            <span class="avatar" id="headerAvatar">AP</span>
+            <span class="profile-meta">
+              <strong id="headerName">Aarav Patel</strong>
+              <small id="headerGoal">Workforce &amp; Digital Fluency</small>
+            </span>
+          </button>
+          <a class="btn btn-secondary btn-sm" href="downloads.html" style="text-decoration:none;">
+            ↓ Downloads
+          </a>
+        </div>
+      </header>
+
+      <div class="bandwidth-banner" id="bandwidthBanner" hidden>
+        <span>
+          <strong>Low-Bandwidth Mode Active:</strong> Lightweight rendering enabled. Showing cached offline modules alongside standard tracks.
+        </span>
+        <button class="btn btn-link" id="disableBandwidthBtn" type="button">Turn off</button>
+      </div>
+
+      <main class="view-container" id="viewContainer" tabindex="-1">
+        <!-- Dynamic view rendered by js/app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Modal</h2>
+        <button class="icon-close" id="modalCloseBtn" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -166,3 +166,38 @@
     }
   });
 })();
+
+// Show Admin-assigned students notification on Teacher Dashboard
+document.addEventListener("DOMContentLoaded", function () {
+  const noticeEl = document.getElementById("teacher-assignment-notice");
+  if (!noticeEl) return;
+
+  let assignments = {};
+  let currentUser = {};
+  try {
+    assignments = JSON.parse(localStorage.getItem("graminova_teacher_assignments") || "{}");
+    currentUser = JSON.parse(localStorage.getItem("graminova_current_user") || "{}");
+  } catch (_) {}
+
+  const STUDENT_NAMES = {
+    "STU-2026-01": "Aarav Verma",
+    "STU-2026-02": "Priya Nair",
+    "STU-2026-03": "Rohan Das",
+    "STU-2026-04": "Meera Patel"
+  };
+
+  const teacherId = currentUser.studentId || "";
+  const entries = Object.entries(assignments).filter(([, tId]) => !teacherId || tId === teacherId);
+  if (entries.length === 0) return;
+
+  const listText = entries
+    .map(([sId]) => `${STUDENT_NAMES[sId] || sId} (${sId})`)
+    .join(", ");
+
+  noticeEl.innerHTML = `
+    <div style="margin-bottom:1rem;padding:.9rem 1.1rem;border-radius:10px;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap">
+      <div><strong>Admin Assignment:</strong> Student(s) needing your attention: <strong>${listText}</strong></div>
+      <a class="btn btn-sm btn-outline" href="teacher-students.html">View Students</a>
+    </div>
+  `;
+});

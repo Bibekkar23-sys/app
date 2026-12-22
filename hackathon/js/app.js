@@ -78,7 +78,6 @@
         <div class="course-thumb" style="background:${esc(course.color)}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem">
             <span class="badge">${esc(course.category)}</span>
-            ${course.offlineSaved ? `<span class="badge" title="Downloaded for offline study">⬇ Offline</span>` : ""}
           </div>
           <div>
             <strong>${esc(course.roleMatch || course.level)}</strong>
@@ -1168,9 +1167,6 @@
             <button class="btn btn-secondary btn-block" type="button" id="cd-quiz-btn" style="margin-top:.6rem">
               📝 Project Assessment ${course.quizHighScore !== null ? `(Best: ${esc(course.quizHighScore)}%)` : ""}
             </button>
-            <button class="btn btn-outline btn-block" type="button" id="cd-offline-btn" style="margin-top:.6rem">
-              ${course.offlineSaved ? "✓ Downloaded Offline (" + esc(course.offlineSize) + ")" : "⬇ Download Offline Pack (" + esc(course.offlineSize) + ")"}
-            </button>
             ${
               course.progress === 100
                 ? `<button class="btn btn-primary btn-block" type="button" id="cd-cert-btn" style="margin-top:.6rem">🪪 Open QR Skill Passport</button>`
@@ -1645,3 +1641,34 @@
     openCertificateModal
   };
 })();
+
+// Student-only Teacher Rating handler
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.getElementById("teacher-rating-form");
+  if (!form) return;
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const teacherId = document.getElementById("rating-teacher-id").value;
+    const stars = Number(document.getElementById("rating-stars").value) || 5;
+    const msgEl = document.getElementById("teacher-rating-msg");
+
+    let ratings = {};
+    try {
+      ratings = JSON.parse(localStorage.getItem("graminova_teacher_ratings") || "{}");
+    } catch (_) {
+      ratings = {};
+    }
+
+    const current = ratings[teacherId] || { total: 0, count: 0 };
+    current.total += stars;
+    current.count += 1;
+    ratings[teacherId] = current;
+    localStorage.setItem("graminova_teacher_ratings", JSON.stringify(ratings));
+
+    if (msgEl) {
+      const avg = (current.total / current.count).toFixed(1);
+      msgEl.textContent = `Thanks! Saved ${stars}★ rating (Avg: ${avg}★).`;
+    }
+  });
+});

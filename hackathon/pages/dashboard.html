@@ -102,6 +102,27 @@
             <ul class="activity-list" id="activity-list"></ul>
           </div>
 
+          <div class="panel" style="margin-bottom:1.2rem">
+            <h3>Rate Your Teacher</h3>
+            <p style="color:var(--text-muted);font-size:.88rem;margin-top:0">Only students can submit ratings. Visible to Admin.</p>
+            <form id="teacher-rating-form" style="display:flex;flex-direction:column;gap:.6rem">
+              <select id="rating-teacher-id" aria-label="Select teacher" style="padding:.5rem;border:1px solid var(--border);border-radius:8px">
+                <option value="TCH-2026-01">Dr. Kavita Rao (TCH-2026-01)</option>
+                <option value="TCH-2026-02">Prof. Suresh Iyer (TCH-2026-02)</option>
+                <option value="TCH-2026-03">Ananya Sen (TCH-2026-03)</option>
+              </select>
+              <select id="rating-stars" aria-label="Rating" style="padding:.5rem;border:1px solid var(--border);border-radius:8px">
+                <option value="5">★★★★★ (5 - Excellent)</option>
+                <option value="4">★★★★☆ (4 - Good)</option>
+                <option value="3">★★★☆☆ (3 - Average)</option>
+                <option value="2">★★☆☆☆ (2 - Fair)</option>
+                <option value="1">★☆☆☆☆ (1 - Poor)</option>
+              </select>
+              <button class="btn btn-primary btn-sm" type="submit">Submit Rating</button>
+              <div id="teacher-rating-msg" style="font-size:.84rem;color:var(--green)"></div>
+            </form>
+          </div>
+
           <div class="panel ai-box">
             <h3 data-i18n="dash.aiTitle">Grounded AI Tutor</h3>
             <p style="color:var(--text-muted);font-size:.92rem">Answers strictly from curated lessons with mentor fallback.</p>
