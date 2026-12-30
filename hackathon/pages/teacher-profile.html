@@ -14,10 +14,15 @@
     .td-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.35rem; margin-bottom: 1.5rem; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
     .td-card h2 { font-size: 1.15rem; color: #0f172a; margin-bottom: 1rem; }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Manrope:wght@700&display=swap" />
+  <link rel="stylesheet" href="../css/heritage-theme.css" />
 </head>
 <body>
   <header class="navbar">
     <div class="container nav-inner">
+            <button class="btn btn-outline btn-sm" id="sidebar-toggle" type="button" aria-label="Open side navigation" title="Open side navigation">?</button>
       <a class="brand" href="teacher-dashboard.html">
         <span class="brand-badge">GS</span>
         <span>Graminova AI · Teacher</span>
@@ -31,8 +36,10 @@
     </div>
   </header>
 
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
   <div class="dashboard-shell">
-    <aside class="sidebar" aria-label="Teacher Sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="Teacher Sidebar">
       <div class="sidebar-title">Teacher Space</div>
       <a href="teacher-dashboard.html"><span class="sidebar-icon">⌂</span> Overview</a>
       <a href="teacher-students.html"><span class="sidebar-icon">👥</span> Student Progress</a>
@@ -104,7 +111,7 @@
       function loadTeacherProfile() {
         let u = {};
         try { u = JSON.parse(localStorage.getItem("graminova_current_user") || "{}"); } catch (_e) {}
-        const id = u.studentId || "TCH-2026-01";
+        const id = u.teacherId || "TCH-2026-01";
         const name = u.name || "Teacher";
         const email = u.email || "teacher@example.com";
         const location = u.location || "Bankura, West Bengal";
@@ -160,5 +167,6 @@
       });
     })();
   </script>
+  <script src="../js/tab-glide.js"></script>
 </body>
 </html>

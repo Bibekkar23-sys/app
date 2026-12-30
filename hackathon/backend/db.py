@@ -185,7 +185,7 @@ def init_db() -> None:
             now = _utc_now_iso()
             conn.execute(
                 "INSERT INTO admins (username, password_hash, role, created_at) VALUES (?, ?, ?, ?)",
-                ("admin", hash_password("admin123"), "superadmin", now),
+                ("admin", hash_password("admin@123"), "superadmin", now),
             )
 
         existing_users = conn.execute("SELECT COUNT(*) AS cnt FROM users").fetchone()["cnt"]

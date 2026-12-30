@@ -186,7 +186,7 @@ document.addEventListener("DOMContentLoaded", function () {
     "STU-2026-04": "Meera Patel"
   };
 
-  const teacherId = currentUser.studentId || "";
+  const teacherId = currentUser.teacherId || "";
   const entries = Object.entries(assignments).filter(([, tId]) => !teacherId || tId === teacherId);
   if (entries.length === 0) return;
 
@@ -201,3 +201,49 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
   `;
 });
+
+
+// Teacher Portal push/overlay sidebar toggle
+(function () {
+  "use strict";
+
+  function initTeacherSidebar() {
+    const sideToggle = document.getElementById("sidebar-toggle");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    if (!sideToggle || !sidebar) return;
+
+    function setSidebarOpen(isOpen) {
+      sidebar.classList.toggle("open", isOpen);
+      document.body.classList.toggle("sidebar-pushed", isOpen);
+      if (overlay) {
+        overlay.classList.toggle("show", isOpen);
+        overlay.classList.toggle("open", isOpen);
+      }
+      sideToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      sideToggle.textContent = isOpen ? "✕" : "☰";
+    }
+
+    setSidebarOpen(false);
+    sideToggle.addEventListener("click", () => {
+      setSidebarOpen(!sidebar.classList.contains("open"));
+    });
+    if (overlay) {
+      overlay.addEventListener("click", () => setSidebarOpen(false));
+    }
+    sidebar.addEventListener("click", (e) => {
+      if (e.target.closest("a")) setSidebarOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && sidebar.classList.contains("open")) {
+        setSidebarOpen(false);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initTeacherSidebar);
+  } else {
+    initTeacherSidebar();
+  }
+})();

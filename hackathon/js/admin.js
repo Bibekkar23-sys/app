@@ -54,7 +54,11 @@
 
   function saveAssignment(studentId, teacherId) {
     const map = getAssignments();
-    map[studentId] = teacherId;
+    if (teacherId) {
+      map[studentId] = teacherId;
+    } else {
+      delete map[studentId];
+    }
     localStorage.setItem("graminova_teacher_assignments", JSON.stringify(map));
   }
 
@@ -63,7 +67,7 @@
     const assignedId = assignments[student.id] || "";
 
     if (student.status !== "Needs Attention" && !assignedId) {
-      return `<span style="color:var(--admin-muted)">—</span>`;
+      return `<span style="color:#77736b">—</span>`;
     }
 
     const options = TEACHERS.map((t) =>
@@ -72,11 +76,12 @@
 
     return `
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <select data-assign-select="${student.id}" aria-label="Assign teacher to ${student.name}" style="padding:4px 6px;border:1px solid var(--admin-border);border-radius:6px;font-size:0.78rem">
+        <select data-assign-select="${student.id}" aria-label="Assign teacher to ${student.name}" style="padding:5px 8px;border:1px solid #e7e0d5;border-radius:6px;font-size:0.78rem;background:#fff;color:#29251f">
           <option value="">Select teacher...</option>
           ${options}
         </select>
-        <button type="button" data-assign-btn="${student.id}" style="padding:4px 8px;border:0;border-radius:6px;background:var(--admin-blue);color:#fff;font-size:0.76rem;cursor:pointer">Assign</button>
+        <button type="button" data-assign-btn="${student.id}" style="padding:5px 10px;border:0;border-radius:6px;background:#8b1e2d;color:#fff;font-size:0.76rem;font-weight:600;cursor:pointer">Assign</button>
+        <span data-assign-status="${student.id}" style="font-size:0.74rem;font-weight:600;color:#166534">${assignedId ? "Assigned ✓" : ""}</span>
       </div>
     `;
   }
@@ -183,8 +188,77 @@
     });
 
     if (searchInput) {
-      searchInput.addEventListener("input", (e) => {
-        renderTables(e.target.value);
+      const emptyEl = document.createElement("div");
+      emptyEl.id = "admin-search-empty";
+      emptyEl.textContent = "No matching results";
+      emptyEl.style.cssText = "display:none;padding:0.75rem 0.5rem;font-size:0.84rem;color:#77736b;text-align:center;";
+      searchInput.insertAdjacentElement("afterend", emptyEl);
+
+      const tabGroups = Array.from(document.querySelectorAll(".admin-nav-group")).filter(
+        (g) => g.querySelector("[data-admin-tab]")
+      );
+
+      function activateTab(tabName) {
+        const targetBtn = Array.from(navButtons).find(
+          (b) => b.getAttribute("data-admin-tab") === tabName
+        );
+        if (targetBtn) targetBtn.click();
+      }
+
+      function applySidebarSearch(rawQuery) {
+        const q = (rawQuery || "").trim().toLowerCase();
+        renderTables(q);
+
+        let visibleCount = 0;
+        navButtons.forEach((btn) => {
+          const text = btn.textContent.toLowerCase();
+          const tab = btn.getAttribute("data-admin-tab");
+          let matches = !q || text.includes(q);
+          if (!matches && (tab === "students" || tab === "progress")) {
+            matches = STUDENTS.some((s) =>
+              s.id.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.course.toLowerCase().includes(q)
+            );
+          }
+          if (!matches && tab === "teachers") {
+            matches = TEACHERS.some((t) =>
+              t.id.toLowerCase().includes(q) || t.name.toLowerCase().includes(q) || t.dept.toLowerCase().includes(q)
+            );
+          }
+          if (!matches && tab === "activity") {
+            matches = TEACHER_ACTIVITY.some((a) =>
+              a.teacherId.toLowerCase().includes(q) || a.teacher.toLowerCase().includes(q) || a.action.toLowerCase().includes(q)
+            );
+          }
+          btn.style.display = matches ? "" : "none";
+          if (matches) visibleCount += 1;
+        });
+
+        tabGroups.forEach((group) => {
+          const hasVisible = Array.from(group.querySelectorAll("[data-admin-tab]")).some(
+            (b) => b.style.display !== "none"
+          );
+          group.style.display = hasVisible ? "" : "none";
+        });
+
+        emptyEl.style.display = q && visibleCount === 0 ? "block" : "none";
+      }
+
+      searchInput.addEventListener("input", (e) => applySidebarSearch(e.target.value));
+      searchInput.addEventListener("search", (e) => applySidebarSearch(e.target.value));
+
+      searchInput.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        const q = (searchInput.value || "").trim().toLowerCase();
+        if (!q) return;
+        const firstVisible = Array.from(navButtons).find((b) => b.style.display !== "none");
+        if (firstVisible) {
+          firstVisible.click();
+        } else if (STUDENTS.some((s) => s.id.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.course.toLowerCase().includes(q))) {
+          activateTab("students");
+        } else if (TEACHERS.some((t) => t.id.toLowerCase().includes(q) || t.name.toLowerCase().includes(q) || t.dept.toLowerCase().includes(q))) {
+          activateTab("teachers");
+        }
       });
     }
 
@@ -201,9 +275,77 @@
         if (!btn) return;
         const studentId = btn.getAttribute("data-assign-btn");
         const select = studentsBody.querySelector(`[data-assign-select="${studentId}"]`);
-        if (!select || !select.value) return;
+        const statusEl = studentsBody.querySelector(`[data-assign-status="${studentId}"]`);
+        if (!select) return;
+
+        const existing = getAssignments()[studentId] || "";
+        if (!select.value && !existing) {
+          if (statusEl) {
+            statusEl.style.color = "#dc2626";
+            statusEl.textContent = "Select a teacher first";
+          }
+          return;
+        }
+
         saveAssignment(studentId, select.value);
         renderTables(searchInput ? searchInput.value : "");
+        const updatedStatus = studentsBody.querySelector(`[data-assign-status="${studentId}"]`);
+        if (updatedStatus) {
+          updatedStatus.style.color = select.value ? "#166534" : "#77736b";
+          updatedStatus.textContent = select.value ? "Assigned ✓" : "Unassigned";
+        }
+      });
+    }
+
+    const sideToggle = document.getElementById("admin-sidebar-toggle");
+    const sidebar = document.getElementById("admin-sidebar");
+    const overlay = document.getElementById("admin-sidebar-overlay");
+
+    function setAdminSidebarOpen(isOpen) {
+      if (sidebar) sidebar.classList.toggle("open", isOpen);
+      document.body.classList.toggle("admin-sidebar-pushed", isOpen);
+      if (overlay) {
+        overlay.classList.toggle("show", isOpen);
+        overlay.classList.toggle("open", isOpen);
+      }
+      if (sideToggle) {
+        sideToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        sideToggle.textContent = isOpen ? "✕" : "☰";
+      }
+    }
+
+    if (sideToggle && sidebar) {
+      setAdminSidebarOpen(false);
+      sideToggle.addEventListener("click", () => {
+        setAdminSidebarOpen(!sidebar.classList.contains("open"));
+      });
+    }
+    if (overlay) {
+      overlay.addEventListener("click", () => setAdminSidebarOpen(false));
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && sidebar && sidebar.classList.contains("open")) {
+        setAdminSidebarOpen(false);
+      }
+    });
+
+    const logoutBtn = document.getElementById("admin-logout-btn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        const token = localStorage.getItem("graminova_api_token") || "";
+        if (token) {
+          try {
+            await fetch("/api/admin/logout", {
+              method: "POST",
+              headers: { Authorization: "Bearer " + token }
+            });
+          } catch (_) {
+            // Ignore network errors during logout
+          }
+        }
+        localStorage.removeItem("graminova_api_token");
+        window.location.href = "login.html?role=admin";
       });
     }
 

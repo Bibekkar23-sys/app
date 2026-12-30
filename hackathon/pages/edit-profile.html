@@ -3,38 +3,68 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Edit Profile — Graminova AI</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Edit Profile | SkillSetu · Graminova AI</title>
   <link rel="stylesheet" href="../css/styles.css" />
+  <script src="../js/auth-gate.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Manrope:wght@700&display=swap" />
+  <link rel="stylesheet" href="../css/heritage-theme.css" />
 </head>
-<body>
+<body data-page="edit-profile">
   <header class="navbar">
-    <div class="container nav-inner">
+    <div class="nav-inner">
+      <button class="btn btn-outline btn-sm" id="sidebar-toggle" type="button" aria-label="Open side navigation" title="Open side navigation">☰</button>
       <a class="brand" href="../index.html">
-        <span class="brand-badge">GS</span>
-        <span>Graminova AI</span>
+        <div class="brand-mark">S</div>
+        <div class="brand-text">
+          <strong>SkillSetu · Graminova AI</strong>
+          <span>Edit Profile</span>
+        </div>
       </a>
-      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="../index.html" data-i18n="nav.home">Home</a>
-        <a href="courses.html" data-i18n="nav.courses">Courses</a>
-        <a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a>
-        <a href="profile.html" class="active" data-i18n="nav.profile">Profile</a>
-        <a href="login.html" class="btn btn-secondary btn-sm" data-i18n="nav.login">Login</a>
+
+      <nav class="nav-links" aria-label="Main">
+        <a href="../index.html" data-nav="home" data-i18n="nav.home">Home</a>
+        <a href="dashboard.html" data-nav="dashboard" data-i18n="nav.dashboard">Dashboard</a>
+        <a href="courses.html" data-nav="courses" data-i18n="nav.courses">Courses</a>
+        <a href="profile.html" class="active" data-nav="profile" data-i18n="nav.profile">Profile</a>
       </nav>
+
+      <div class="nav-actions">
+        <select id="language-select" class="lang-select" aria-label="Language"></select>
+        <button class="btn btn-outline btn-sm" type="button" data-open-lang-picker="true">🌐</button>
+        <button class="btn btn-outline btn-sm" type="button" data-open-security="true">🛡️</button>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" type="button">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav" id="mobile-nav">
+      <a href="../index.html" data-nav="home" data-i18n="nav.home">Home</a>
+      <a href="dashboard.html" data-nav="dashboard" data-i18n="nav.dashboard">Dashboard</a>
+      <a href="courses.html" data-nav="courses" data-i18n="nav.courses">Courses</a>
+      <a href="profile.html" data-nav="profile" data-i18n="nav.profile">Profile</a>
+      <button class="btn btn-outline" type="button" data-open-lang-picker="true">🌐 <span data-i18n="nav.allLangs">All 23 Languages</span></button>
+      <button class="btn btn-outline" type="button" data-open-security="true">🛡️ <span data-i18n="nav.security">Security</span></button>
     </div>
   </header>
 
-  <div class="dashboard-shell">
-    <aside class="sidebar" aria-label="Account Navigation">
-      <div class="sidebar-title">Learning Space</div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Account Navigation">
+      <div class="sidebar-title">SkillSetu</div>
       <a href="dashboard.html"><span class="sidebar-icon">⌂</span> Overview</a>
-      <a href="courses.html"><span class="sidebar-icon">▤</span> All Courses</a>
-      <a href="course-details.html?id=c1"><span class="sidebar-icon">▶</span> Continue Course</a>
-      <a href="courses.html#search"><span class="sidebar-icon">⌕</span> Find Skills</a>
+      <a href="courses.html"><span class="sidebar-icon">▣</span> Micro-Pathways</a>
+      <a href="profile.html"><span class="sidebar-icon">🪪</span> Skill Passport & Profile</a>
+      <a href="edit-profile.html" class="active"><span class="sidebar-icon">✎</span> Edit Profile</a>
 
       <div class="sidebar-title" style="margin-top:1.2rem">Account & Safety</div>
-      <a href="profile.html"><span class="sidebar-icon">☺</span> My Profile</a>
-      <a href="edit-profile.html" class="active"><span class="sidebar-icon">✎</span> Edit Profile</a>
+      <a href="#security" data-open-security="true"><span class="sidebar-icon">🛡️</span> Security Center</a>
+      <a href="login.html" id="ep-logout-btn"><span class="sidebar-icon">🚪</span> Logout</a>
       <a href="../index.html"><span class="sidebar-icon">←</span> Back to Home</a>
     </aside>
 
@@ -42,53 +72,137 @@
       <div class="page-header">
         <div>
           <h1>Edit Profile</h1>
-          <p>Update your personal information and learning preferences.</p>
+          <p>Update your personal details, avatar, and learning preferences.</p>
         </div>
         <a class="btn btn-outline btn-sm" href="profile.html">← Back to Profile</a>
       </div>
 
-      <div class="panel" style="max-width:720px">
-        <form id="edit-profile-page-form" class="form-grid" style="display:grid;gap:1rem">
-          <div class="form-group" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
-            <img id="ep-avatar-preview" alt="Profile picture preview" style="width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--surface-2,#e2e8f0);display:none" />
-            <div style="flex:1;min-width:200px">
-              <label for="ep-avatar">Profile Picture</label>
-              <input id="ep-avatar" type="file" accept="image/*" />
+      <div class="dashboard-grid" style="align-items:start">
+        <form id="edit-profile-page-form" style="display:flex;flex-direction:column;gap:1.1rem">
+          <!-- Identity -->
+          <div class="panel">
+            <h3 style="margin-top:0">Identity</h3>
+            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
+              <div id="ep-avatar-fallback" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,hsl(var(--primary)),var(--blue));color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.35rem;flex-shrink:0">ST</div>
+              <img id="ep-avatar-preview" alt="Profile picture preview" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid hsl(var(--border));display:none;flex-shrink:0" />
+              <div style="flex:1;min-width:200px">
+                <label for="ep-avatar" style="font-weight:600;display:block;margin-bottom:.35rem">Profile Picture (max 1 MB)</label>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+                  <input id="ep-avatar" type="file" accept="image/*" />
+                  <button type="button" class="btn btn-outline btn-sm" id="ep-avatar-remove" style="display:none">Remove Photo</button>
+                </div>
+                <small id="ep-avatar-error" style="color:#dc2626;display:block;margin-top:.25rem"></small>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.6rem .85rem;border-radius:10px;background:hsl(var(--muted) / 0.7);border:1px solid hsl(var(--border));margin-bottom:.9rem;flex-wrap:wrap">
+              <div>
+                <span style="font-size:.78rem;color:var(--text-muted);display:block">Student ID (read-only)</span>
+                <strong id="ep-student-id">STU-2026-01</strong>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="ep-copy-id">Copy ID</button>
+            </div>
+
+            <div class="input-group">
+              <label for="ep-name">Full Name</label>
+              <input id="ep-name" type="text" required maxlength="60" placeholder="Your full name" />
             </div>
           </div>
-          <div class="form-group">
-            <label for="ep-name">Full Name</label>
-            <input id="ep-name" type="text" required maxlength="60" />
+
+          <!-- Contact & Location -->
+          <div class="panel">
+            <h3 style="margin-top:0">Contact & Location</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.85rem">
+              <div class="input-group">
+                <label for="ep-email">Email</label>
+                <input id="ep-email" type="email" required maxlength="80" placeholder="you@example.com" />
+              </div>
+              <div class="input-group">
+                <label for="ep-phone">Phone (India +91)</label>
+                <div style="display:flex;align-items:center;gap:0">
+                  <span aria-hidden="true" style="padding:.65rem .75rem;border:1px solid hsl(var(--border));border-right:0;border-radius:10px 0 0 10px;background:hsl(var(--muted));color:var(--text-muted);font-weight:700;user-select:none;flex-shrink:0">+91</span>
+                  <input id="ep-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="9876543210" style="border-radius:0 10px 10px 0;flex:1" />
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="ep-location">District / Cluster</label>
+                <input id="ep-location" type="text" maxlength="80" placeholder="e.g., Bankura, West Bengal" />
+              </div>
+              <div class="input-group">
+                <label for="ep-school">School / Center</label>
+                <input id="ep-school" type="text" maxlength="90" placeholder="ITI / Partner Center" />
+              </div>
+            </div>
           </div>
-          <div class="form-group">
-            <label for="ep-email">Email</label>
-            <input id="ep-email" type="email" required maxlength="80" />
+
+          <!-- Learning Preferences -->
+          <div class="panel">
+            <h3 style="margin-top:0">Learning Preferences</h3>
+            <div class="input-group" style="margin-bottom:.85rem">
+              <label for="ep-language">Preferred Language</label>
+              <select id="ep-language" style="width:100%;padding:.65rem .75rem;border:1px solid hsl(var(--border));border-radius:10px;background:#fff"></select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:.65rem">
+              <label style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;cursor:pointer;padding:.55rem .75rem;border:1px solid hsl(var(--border));border-radius:10px">
+                <span><strong>Low-Data Mode</strong><br /><small style="color:var(--text-muted)">Reduce media size for slow 2G/3G networks</small></span>
+                <input id="ep-low-data" type="checkbox" style="width:18px;height:18px" />
+              </label>
+              <label style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;cursor:pointer;padding:.55rem .75rem;border:1px solid hsl(var(--border));border-radius:10px">
+                <span><strong>WhatsApp / SMS Lite</strong><br /><small style="color:var(--text-muted)">Receive micro-lesson summaries offline</small></span>
+                <input id="ep-wa-lite" type="checkbox" style="width:18px;height:18px" />
+              </label>
+            </div>
           </div>
-          <div class="form-group">
-            <label for="ep-phone">Phone</label>
-            <input id="ep-phone" type="text" maxlength="25" />
+
+          <!-- About You -->
+          <div class="panel">
+            <h3 style="margin-top:0">About You</h3>
+            <div class="input-group">
+              <label for="ep-bio">Bio</label>
+              <textarea id="ep-bio" rows="3" maxlength="280" placeholder="Share your learning goals..."></textarea>
+              <div style="display:flex;justify-content:flex-end;margin-top:.25rem">
+                <small id="ep-bio-count" style="color:var(--text-muted)">0 / 280</small>
+              </div>
+            </div>
           </div>
-          <div class="form-group">
-            <label for="ep-location">District / Cluster</label>
-            <input id="ep-location" type="text" maxlength="80" />
-          </div>
-          <div class="form-group">
-            <label for="ep-school">School / Center</label>
-            <input id="ep-school" type="text" maxlength="90" />
-          </div>
-          <div class="form-group">
-            <label for="ep-language">Preferred Language</label>
-            <input id="ep-language" type="text" maxlength="40" />
-          </div>
-          <div class="form-group">
-            <label for="ep-bio">About / Bio</label>
-            <textarea id="ep-bio" rows="3" maxlength="280"></textarea>
-          </div>
-          <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.5rem">
+
+          <div style="display:flex;gap:.75rem;flex-wrap:wrap">
             <button class="btn btn-primary" type="submit">Save Changes</button>
             <a class="btn btn-outline" href="profile.html">Cancel</a>
           </div>
+          <div id="ep-save-msg" role="status" aria-live="polite" style="font-size:.9rem;font-weight:600;color:var(--green-dark)"></div>
         </form>
+
+        <!-- Live Preview & Completeness -->
+        <aside style="display:flex;flex-direction:column;gap:1.1rem;position:sticky;top:88px">
+          <div class="panel">
+            <span class="chip success" style="margin-bottom:.6rem">Live Preview</span>
+            <div style="display:flex;align-items:center;gap:.85rem;margin-bottom:.8rem">
+              <div id="prev-avatar-fallback" style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,hsl(var(--primary)),var(--blue));color:#fff;display:grid;place-items:center;font-weight:800;flex-shrink:0">ST</div>
+              <img id="prev-avatar-img" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;display:none;flex-shrink:0" />
+              <div>
+                <strong id="prev-name" style="display:block;font-size:1.05rem">Student</strong>
+                <span id="prev-location" style="font-size:.82rem;color:var(--text-muted)">Location not set</span>
+              </div>
+            </div>
+            <p id="prev-bio" style="font-size:.88rem;color:var(--text-muted);margin:.4rem 0 .8rem">Your bio will appear here.</p>
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+              <span class="chip" id="prev-lang">English</span>
+              <span class="chip" id="prev-school">Partner Center</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem">
+              <strong>Profile Completeness</strong>
+              <strong id="ep-complete-pct">0%</strong>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="ep-complete-bar" style="width:0%"></div>
+            </div>
+            <small style="color:var(--text-muted);display:block;margin-top:.5rem">Add your photo, phone, district, school, and bio to reach 100%.</small>
+          </div>
+        </aside>
       </div>
     </main>
   </div>
@@ -98,55 +212,7 @@
   <script src="../js/api.js"></script>
   <script src="../js/data.js"></script>
   <script src="../js/app.js"></script>
-  <script>
-    (async function () {
-      if (window.GramSkillStore && window.GramSkillStore.ready) {
-        await window.GramSkillStore.ready();
-      }
-      const student = (window.GramSkillData && window.GramSkillData.student) || {};
-      let avatarDataUrl = student.avatar || "";
-      const avatarPreview = document.getElementById("ep-avatar-preview");
-      if (avatarDataUrl) {
-        avatarPreview.src = avatarDataUrl;
-        avatarPreview.style.display = "block";
-      }
-      document.getElementById("ep-avatar").addEventListener("change", function (e) {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function () {
-          avatarDataUrl = String(reader.result || "");
-          avatarPreview.src = avatarDataUrl;
-          avatarPreview.style.display = "block";
-        };
-        reader.readAsDataURL(file);
-      });
-
-      document.getElementById("ep-name").value = student.name || "";
-      document.getElementById("ep-email").value = student.email || "";
-      document.getElementById("ep-phone").value = student.phone || "";
-      document.getElementById("ep-location").value = student.location || "";
-      document.getElementById("ep-school").value = student.school || "";
-      document.getElementById("ep-language").value = student.language || "";
-      document.getElementById("ep-bio").value = student.bio || "";
-
-      document.getElementById("edit-profile-page-form").addEventListener("submit", async function (e) {
-        e.preventDefault();
-        if (window.GramSkillStore && window.GramSkillStore.updateStudentProfile) {
-          await window.GramSkillStore.updateStudentProfile({
-            name: document.getElementById("ep-name").value,
-            email: document.getElementById("ep-email").value,
-            phone: document.getElementById("ep-phone").value,
-            location: document.getElementById("ep-location").value,
-            school: document.getElementById("ep-school").value,
-            language: document.getElementById("ep-language").value,
-            bio: document.getElementById("ep-bio").value,
-            avatar: avatarDataUrl
-          });
-        }
-        window.location.href = "profile.html";
-      });
-    })();
-  </script>
+  <script src="../js/edit-profile.js"></script>
+  <script src="../js/tab-glide.js"></script>
 </body>
 </html>

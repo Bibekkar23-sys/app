@@ -189,3 +189,54 @@ body {
   border-color: #0ea5e9;
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
 }
+
+
+/* ---------- Heritage Bharat × Nature & Growth Teacher Fix ---------- */
+body {
+  background: #faf6f0;
+  color: #29251f;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.dashboard-shell {
+  display: block;
+  max-width: 100%;
+}
+
+.main-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.75rem 2rem;
+}
+
+.td-kpi,
+.td-card {
+  background: #ffffff;
+  border: 1px solid #e7e0d5;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(41, 37, 31, 0.04);
+}
+
+.td-kpi span,
+.td-table th {
+  color: #77736b;
+}
+
+.td-kpi strong {
+  color: #29251f;
+  font-family: "Inter", sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.td-card h2 {
+  font-family: "Manrope", "Inter", sans-serif;
+  font-weight: 700;
+  color: #29251f;
+  border-bottom: 1px solid #e7e0d5;
+}
+
+.td-table td {
+  color: #29251f;
+  border-color: #e7e0d5;
+}

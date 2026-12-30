@@ -134,18 +134,36 @@
     const sidebar = qs("#sidebar");
     const overlay = qs("#sidebar-overlay");
 
-    function closeSidebar() {
-      if (sidebar) sidebar.classList.remove("open");
-      if (overlay) overlay.classList.remove("show");
+    function setSidebarOpen(isOpen) {
+      if (sidebar) sidebar.classList.toggle("open", isOpen);
+      document.body.classList.toggle("sidebar-pushed", isOpen);
+      if (overlay) {
+        overlay.classList.toggle("show", isOpen);
+        overlay.classList.toggle("open", isOpen);
+      }
+      if (sideToggle) {
+        sideToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        sideToggle.textContent = isOpen ? "✕" : "☰";
+      }
     }
 
     if (sideToggle && sidebar) {
+      setSidebarOpen(false);
       sideToggle.addEventListener("click", () => {
-        sidebar.classList.toggle("open");
-        if (overlay) overlay.classList.toggle("show", sidebar.classList.contains("open"));
+        setSidebarOpen(!sidebar.classList.contains("open"));
       });
     }
-    if (overlay) overlay.addEventListener("click", closeSidebar);
+    if (overlay) overlay.addEventListener("click", () => setSidebarOpen(false));
+    if (sidebar) {
+      sidebar.addEventListener("click", (e) => {
+        if (e.target.closest("a")) setSidebarOpen(false);
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && sidebar && sidebar.classList.contains("open")) {
+        setSidebarOpen(false);
+      }
+    });
   }
 
   // ---------- Low-Data Mode & Global Triggers ----------
@@ -538,42 +556,13 @@
     renderQuestion();
   }
 
-  // ---------- Deterministic Crisp SVG QR Matrix for Skill Passport ----------
-  function buildQrSvg(seedHex) {
-    const size = 21;
-    const cell = 4;
-    let rects = "";
-
-    function isFinder(r, c) {
-      const topLeft = r < 7 && c < 7;
-      const topRight = r < 7 && c >= size - 7;
-      const botLeft = r >= size - 7 && c < 7;
-      if (!topLeft && !topRight && !botLeft) return null;
-      const lr = r >= size - 7 ? r - (size - 7) : r;
-      const lc = c >= size - 7 ? c - (size - 7) : c;
-      if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
-      if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
-      return false;
+  // ---------- Real Scannable SVG QR Code for Skill Passport ----------
+  function buildQrSvg(payloadText) {
+    if (window.GramSkillQR && window.GramSkillQR.toSvg) {
+      const svg = window.GramSkillQR.toSvg(payloadText, { size: 136, margin: 4 });
+      if (svg) return svg;
     }
-
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const finder = isFinder(r, c);
-        let on = false;
-        if (finder !== null) {
-          on = finder;
-        } else {
-          const idx = (r * size + c) % seedHex.length;
-          const nibble = parseInt(seedHex[idx], 16) || 0;
-          on = ((nibble + r * 3 + c * 5) % 2) === 0;
-        }
-        if (on) {
-          rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#0f172a"/>`;
-        }
-      }
-    }
-    const dim = size * cell;
-    return `<svg viewBox="0 0 ${dim} ${dim}" width="92" height="92" aria-label="Skill Passport Verification QR" role="img" style="background:#fff;padding:6px;border-radius:10px;border:1px solid #d1e7dd">${rects}</svg>`;
+    return `<div style="width:136px;height:136px;display:flex;align-items:center;justify-content:center;border:1px solid #d1e7dd;border-radius:10px;font-size:.75rem;color:#64748b;background:#fff;text-align:center;padding:8px">QR unavailable</div>`;
   }
 
   // ---------- Verifiable Skill Passport Modal ----------
@@ -582,12 +571,23 @@
     const student = window.GramSkillData.student;
     if (!course) return;
 
+    const issuedDate = new Date().toISOString().slice(0, 10);
     const rawSig = `${student.id}|${student.name}|${course.id}|${course.title}|SKILLSETU-2027`;
     const hash = window.GramSkillSecurity
       ? await window.GramSkillSecurity.sha256(rawSig)
       : "A1B2C3D4E5F60718293A";
     const verifyCode = "SS-" + hash.slice(0, 12).toUpperCase();
     const verifyLink = `${window.location.origin}/pages/course-details.html?id=${encodeURIComponent(course.id)}&verify=${encodeURIComponent(verifyCode)}`;
+    const qrPayload = [
+      "SkillSetu Verified Skill Passport",
+      `Name: ${student.name}`,
+      `Learner ID: ${student.id}`,
+      `Course: ${course.title}`,
+      `Role: ${course.roleMatch || course.title}`,
+      `Credential ID: ${verifyCode}`,
+      `Issued: ${issuedDate}`,
+      `Hash: ${hash.slice(0, 16).toUpperCase()}`
+    ].join("\n");
 
     let modal = qs("#cert-modal-backdrop");
     if (!modal) {
@@ -615,14 +615,14 @@
               <div class="cert-course">${esc(course.title)}</div>
             </div>
             <div class="passport-qr">
-              ${buildQrSvg(hash)}
+              ${buildQrSvg(qrPayload)}
               <span style="display:block;font-size:.72rem;color:var(--text-muted);margin-top:.25rem">Scan to Verify</span>
             </div>
           </div>
           <div class="cert-meta">
             <span>Learner ID: <strong>${esc(student.id)}</strong></span>
             <span>Credential ID: <strong>${esc(verifyCode)}</strong></span>
-            <span>Issued: <strong>${esc(new Date().toISOString().slice(0, 10))}</strong></span>
+            <span>Issued: <strong>${esc(issuedDate)}</strong></span>
           </div>
         </div>
 
@@ -767,27 +767,24 @@
     return { cleanQ, langMeta, source, confidence, answer };
   }
 
+  function formatAiText(text) {
+    return esc(text)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  }
+
   function initAiDemo() {
     const form = qs("#ai-demo-form");
     const reply = qs("#ai-reply");
     if (!form || !reply) return;
 
-    qsa("[data-ai-prompt]").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const input = qs("#ai-question", form);
-        if (input) {
-          input.value = chip.getAttribute("data-ai-prompt") || "";
-          form.dispatchEvent(new Event("submit", { cancelable: true }));
-        }
-      });
-    });
+    const input = qs("#ai-question", form);
 
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = qs("#ai-question", form);
-      const question = (input ? input.value : "").trim();
+    function renderAiReply(rawQuestion) {
+      const question = String(rawQuestion || "").trim();
       if (!question) {
         showToast("Please type a question first.");
+        if (input) input.focus();
         return;
       }
       const res = buildAiTutorReply(question);
@@ -799,16 +796,20 @@
           <span class="chip ${lowConf ? "warn" : "success"}">${esc(res.confidence)}% Grounded</span>
         </div>
         <div style="font-size:.78rem;color:var(--green-dark);margin-bottom:.35rem">📚 Source: ${esc(res.source)}</div>
-        <div style="margin-bottom:.5rem">${esc(res.answer)}</div>
+        <div style="margin-bottom:.5rem">${formatAiText(res.answer)}</div>
         <div style="display:flex;gap:.45rem;flex-wrap:wrap">
           <button type="button" class="btn btn-outline btn-sm" id="ai-speak-reply">🔊 Listen</button>
           ${lowConf ? `<button type="button" class="btn btn-secondary btn-sm" id="ai-mentor-btn">👩‍🏫 Ask Community Mentor</button>` : ""}
+          <button type="button" class="btn btn-outline btn-sm" id="ai-clear-reply">Clear</button>
         </div>
       `;
       qs("#ai-speak-reply", reply).addEventListener("click", () => {
-        if (!("speechSynthesis" in window)) return;
+        if (!("speechSynthesis" in window)) {
+          showToast("Voice playback is not supported in this browser.");
+          return;
+        }
         stopSpeech();
-        const u = new SpeechSynthesisUtterance(res.answer);
+        const u = new SpeechSynthesisUtterance(res.answer.replace(/`|\*\*/g, ""));
         u.lang = res.langMeta.bcp47 || "en-IN";
         window.speechSynthesis.speak(u);
       });
@@ -818,7 +819,41 @@
           showToast("Question queued for your district ITI / NGO Mentor!");
         });
       }
+      const clearBtn = qs("#ai-clear-reply", reply);
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          stopSpeech();
+          reply.classList.remove("show");
+          reply.innerHTML = "";
+          if (input) {
+            input.value = "";
+            input.focus();
+          }
+        });
+      }
       showToast("Grounded AI Tutor reply ready");
+    }
+
+    qsa("[data-ai-prompt]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const prompt = chip.getAttribute("data-ai-prompt") || "";
+        if (input) input.value = prompt;
+        renderAiReply(prompt);
+      });
+    });
+
+    if (input) {
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          renderAiReply(input.value);
+        }
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      renderAiReply(input ? input.value : "");
     });
   }
 
@@ -925,13 +960,13 @@
           <div style="display:flex;gap:.5rem;flex-wrap:wrap">
             <button type="button" class="btn btn-outline btn-sm" id="dash-mapper-btn">🎯 Skill-Gap Mapper</button>
             <button type="button" class="btn btn-outline btn-sm" id="dash-sec-btn">🛡️ Security</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="dash-lock-btn">🔒 Lock</button>
           </div>
         </div>
       `;
       qs("#dash-mapper-btn", welcomeEl).addEventListener("click", openSkillGapMapper);
-      qs("#dash-sec-btn", welcomeEl).addEventListener("click", () => window.GramSkillSecurity.openSecurityCenter());
-      qs("#dash-lock-btn", welcomeEl).addEventListener("click", () => window.GramSkillSecurity.lockSession());
+      qs("#dash-sec-btn", welcomeEl).addEventListener("click", () => {
+        if (window.GramSkillSecurity) window.GramSkillSecurity.openSecurityCenter();
+      });
     }
 
     const kpiRow = qs("#kpi-row");
@@ -965,14 +1000,19 @@
       `;
       qs("#dash-run-sgm", gapPanel).addEventListener("click", openSkillGapMapper);
       qs("#dash-wa-toggle", gapPanel).addEventListener("click", async () => {
+        if (!window.GramSkillStore) return;
         await window.GramSkillStore.setWhatsappLite(!waOn);
         showToast(!waOn ? "WhatsApp/SMS Lite micro-lesson delivery enabled" : "WhatsApp/SMS Lite disabled");
       });
     }
 
     const continueList = qs("#continue-list");
+    const sidebarContinueLink = qs("#sidebar-continue-link");
+    const inProgress = enrolled.filter((c) => c.progress < 100);
+    if (sidebarContinueLink && inProgress.length) {
+      sidebarContinueLink.setAttribute("href", safeHref("course-details.html?id=" + encodeURIComponent(inProgress[0].id)));
+    }
     if (continueList) {
-      const inProgress = enrolled.filter((c) => c.progress < 100);
       continueList.innerHTML = inProgress.length
         ? inProgress.map((course) => `
             <li>
@@ -998,16 +1038,20 @@
     }
 
     const oppList = qs("#dash-opportunities");
-    if (oppList && window.SkillSetuBlueprint) {
-      oppList.innerHTML = window.SkillSetuBlueprint.localOpportunities.map((op) => `
-        <li>
-          <div>
-            <strong>${esc(op.title)}</strong>
-            <span>${esc(op.org)}</span>
-          </div>
-          <a class="chip success" href="${safeHref("course-details.html?id=" + encodeURIComponent(op.matchCourse))}">${esc(op.type)}</a>
-        </li>
-      `).join("");
+    if (oppList) {
+      if (window.SkillSetuBlueprint && Array.isArray(window.SkillSetuBlueprint.localOpportunities)) {
+        oppList.innerHTML = window.SkillSetuBlueprint.localOpportunities.map((op) => `
+          <li>
+            <div>
+              <strong>${esc(op.title)}</strong>
+              <span>${esc(op.org)}</span>
+            </div>
+            <a class="chip success" href="${safeHref("course-details.html?id=" + encodeURIComponent(op.matchCourse))}">${esc(op.type)}</a>
+          </li>
+        `).join("");
+      } else {
+        oppList.innerHTML = `<li><div><strong>No opportunities available</strong><span>Check back soon for local jobs and mentor sessions.</span></div></li>`;
+      }
     }
 
     const recGrid = qs("#recommended-courses");
@@ -1322,51 +1366,31 @@
       qsa("[data-verify-otp]", infoGrid).forEach((btn) => {
         btn.addEventListener("click", async () => {
           const channel = btn.getAttribute("data-verify-otp");
-          let demoOtp = "";
-          let useBackend = false;
-
-          if (window.GramSkillAPI && window.GramSkillAPI.isAuthenticated()) {
-            try {
-              const sent = await window.GramSkillAPI.sendOtp(channel);
-              demoOtp = sent.demoOtp || "";
-              useBackend = true;
-            } catch (apiErr) {
-              if (apiErr && apiErr.status === 400) {
-                showToast(apiErr.message || "Unable to send OTP.");
-                return;
-              }
-            }
-          }
-
-          if (!useBackend) {
-            demoOtp = String(Math.floor(100000 + Math.random() * 900000));
-          }
-
-          const hint = demoOtp ? ` (Demo OTP: ${demoOtp})` : "";
-          const code = window.prompt(`Enter the 6-digit OTP sent to your ${channel}${hint}:`);
-          if (!code) return;
-
-          if (useBackend) {
-            try {
-              const verified = await window.GramSkillAPI.verifyOtp(channel, code.trim());
-              if (verified && verified.student) {
-                Object.assign(window.GramSkillData.student, verified.student);
-                renderProfilePage();
-                showToast(`${channel === "email" ? "Email" : "Phone"} verified!`);
-              }
-            } catch (err) {
-              showToast((err && err.message) || "OTP verification failed.");
-            }
+          if (!window.GramSkillAPI || !window.GramSkillAPI.isAuthenticated()) {
+            showToast("Please sign in to verify your email or phone.");
             return;
           }
 
-          if (code.trim() === demoOtp) {
-            if (channel === "email") window.GramSkillData.student.emailVerified = true;
-            if (channel === "phone") window.GramSkillData.student.phoneVerified = true;
-            renderProfilePage();
-            showToast(`${channel === "email" ? "Email" : "Phone"} verified!`);
-          } else {
-            showToast("Invalid OTP code.");
+          try {
+            await window.GramSkillAPI.sendOtp(channel);
+          } catch (apiErr) {
+            showToast((apiErr && apiErr.message) || "Unable to send OTP.");
+            return;
+          }
+
+          const targetLabel = channel === "email" ? "registered email" : "phone via SMS";
+          const code = window.prompt(`Enter the 6-digit OTP sent to your ${targetLabel}:`);
+          if (!code) return;
+
+          try {
+            const verified = await window.GramSkillAPI.verifyOtp(channel, code.trim());
+            if (verified && verified.student) {
+              Object.assign(window.GramSkillData.student, verified.student);
+              renderProfilePage();
+              showToast(`${channel === "email" ? "Email" : "Phone"} verified!`);
+            }
+          } catch (err) {
+            showToast((err && err.message) || "OTP verification failed.");
           }
         });
       });
@@ -1613,7 +1637,7 @@
       return;
     }
     if (page === "login" && isAuthed) {
-      window.location.href = "course-details.html";
+      window.location.href = "../index.html";
       return;
     }
     if (isAuthed) {
@@ -1644,6 +1668,22 @@
 
 // Student-only Teacher Rating handler
 document.addEventListener("DOMContentLoaded", function () {
+  const logoutBtn = document.getElementById("student-logout-btn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async function (e) {
+      e.preventDefault();
+      if (window.GramSkillAPI && window.GramSkillAPI.logout) {
+        try {
+          await window.GramSkillAPI.logout();
+        } catch (_) {
+          // Ignore network errors during logout
+        }
+      }
+      localStorage.removeItem("graminova_api_token");
+      window.location.href = "login.html";
+    });
+  }
+
   const form = document.getElementById("teacher-rating-form");
   if (!form) return;
 
@@ -1652,6 +1692,17 @@ document.addEventListener("DOMContentLoaded", function () {
     const teacherId = document.getElementById("rating-teacher-id").value;
     const stars = Number(document.getElementById("rating-stars").value) || 5;
     const msgEl = document.getElementById("teacher-rating-msg");
+
+    let ratedByUser = {};
+    try {
+      ratedByUser = JSON.parse(localStorage.getItem("graminova_teacher_rated_by_user") || "{}");
+    } catch (_) {
+      ratedByUser = {};
+    }
+    if (ratedByUser[teacherId]) {
+      if (msgEl) msgEl.textContent = "You have already rated this teacher.";
+      return;
+    }
 
     let ratings = {};
     try {
@@ -1665,6 +1716,9 @@ document.addEventListener("DOMContentLoaded", function () {
     current.count += 1;
     ratings[teacherId] = current;
     localStorage.setItem("graminova_teacher_ratings", JSON.stringify(ratings));
+
+    ratedByUser[teacherId] = true;
+    localStorage.setItem("graminova_teacher_rated_by_user", JSON.stringify(ratedByUser));
 
     if (msgEl) {
       const avg = (current.total / current.count).toFixed(1);

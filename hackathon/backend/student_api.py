@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
 from urllib.parse import urlparse
 
-from backend import admin_api, db
+from backend import admin_api, db, notifications
 
 
 def _require_student(handler) -> dict | None:
@@ -172,6 +172,15 @@ def _handle_send_otp(handler) -> bool:
         admin_api._send_json(handler, HTTPStatus.BAD_REQUEST, {"error": "channel must be 'email' or 'phone'"})
         return True
 
+    is_verified = student.get("emailVerified") if channel == "email" else student.get("phoneVerified")
+    if is_verified:
+        admin_api._send_json(
+            handler,
+            HTTPStatus.CONFLICT,
+            {"error": f"{channel.title()} is already verified", "alreadyVerified": True},
+        )
+        return True
+
     target = student["email"] if channel == "email" else student["phone"]
     if not target:
         admin_api._send_json(handler, HTTPStatus.BAD_REQUEST, {"error": f"No {channel} set on profile"})
@@ -191,10 +200,32 @@ def _handle_send_otp(handler) -> bool:
         )
         conn.commit()
 
+    if channel == "email":
+        sent, mode, send_err = notifications.send_email_otp(target, code)
+    else:
+        sent, mode, send_err = notifications.send_sms_otp(target, code)
+
+    if send_err:
+        admin_api._send_json(handler, HTTPStatus.BAD_GATEWAY, {"error": send_err, "deliveryMode": mode})
+        return True
+
+    if not sent or mode == "demo":
+        missing_hint = (
+            "SMTP_USER / SMTP_PASS"
+            if channel == "email"
+            else "FAST2SMS_API_KEY or TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_PHONE_NUMBER"
+        )
+        admin_api._send_json(
+            handler,
+            HTTPStatus.SERVICE_UNAVAILABLE,
+            {"error": f"{channel.title()} OTP delivery is not configured. Set {missing_hint} in .env."},
+        )
+        return True
+
     admin_api._send_json(
         handler,
         HTTPStatus.OK,
-        {"ok": True, "channel": channel, "target": target, "demoOtp": code},
+        {"ok": True, "channel": channel, "target": target, "deliveryMode": mode},
     )
     return True
 
@@ -212,6 +243,15 @@ def _handle_verify_otp(handler) -> bool:
     code = str(data.get("code", "")).strip()
     if channel not in ("email", "phone") or not code:
         admin_api._send_json(handler, HTTPStatus.BAD_REQUEST, {"error": "channel and code are required"})
+        return True
+
+    is_verified = student.get("emailVerified") if channel == "email" else student.get("phoneVerified")
+    if is_verified:
+        admin_api._send_json(
+            handler,
+            HTTPStatus.CONFLICT,
+            {"error": f"{channel.title()} is already verified", "alreadyVerified": True},
+        )
         return True
 
     with db.get_connection() as conn:
@@ -396,6 +436,15 @@ def _handle_send_otp(handler) -> bool:
         admin_api._send_json(handler, HTTPStatus.BAD_REQUEST, {"error": "channel must be 'email' or 'phone'"})
         return True
 
+    is_verified = student.get("emailVerified") if channel == "email" else student.get("phoneVerified")
+    if is_verified:
+        admin_api._send_json(
+            handler,
+            HTTPStatus.CONFLICT,
+            {"error": f"{channel.title()} is already verified", "alreadyVerified": True},
+        )
+        return True
+
     target = student["email"] if channel == "email" else student["phone"]
     if not target:
         admin_api._send_json(handler, HTTPStatus.BAD_REQUEST, {"error": f"No {channel} set on profile"})
@@ -415,10 +464,32 @@ def _handle_send_otp(handler) -> bool:
         )
         conn.commit()
 
+    if channel == "email":
+        sent, mode, send_err = notifications.send_email_otp(target, code)
+    else:
+        sent, mode, send_err = notifications.send_sms_otp(target, code)
+
+    if send_err:
+        admin_api._send_json(handler, HTTPStatus.BAD_GATEWAY, {"error": send_err, "deliveryMode": mode})
+        return True
+
+    if not sent or mode == "demo":
+        missing_hint = (
+            "SMTP_USER / SMTP_PASS"
+            if channel == "email"
+            else "FAST2SMS_API_KEY or TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_PHONE_NUMBER"
+        )
+        admin_api._send_json(
+            handler,
+            HTTPStatus.SERVICE_UNAVAILABLE,
+            {"error": f"{channel.title()} OTP delivery is not configured. Set {missing_hint} in .env."},
+        )
+        return True
+
     admin_api._send_json(
         handler,
         HTTPStatus.OK,
-        {"ok": True, "channel": channel, "target": target, "demoOtp": code},
+        {"ok": True, "channel": channel, "target": target, "deliveryMode": mode},
     )
     return True
 
@@ -436,6 +507,15 @@ def _handle_verify_otp(handler) -> bool:
     code = str(data.get("code", "")).strip()
     if channel not in ("email", "phone") or not code:
         admin_api._send_json(handler, HTTPStatus.BAD_REQUEST, {"error": "channel and code are required"})
+        return True
+
+    is_verified = student.get("emailVerified") if channel == "email" else student.get("phoneVerified")
+    if is_verified:
+        admin_api._send_json(
+            handler,
+            HTTPStatus.CONFLICT,
+            {"error": f"{channel.title()} is already verified", "alreadyVerified": True},
+        )
         return True
 
     with db.get_connection() as conn:
@@ -507,6 +587,15 @@ def _handle_send_otp(handler) -> bool:
         admin_api._send_json(handler, HTTPStatus.BAD_REQUEST, {"error": "channel must be 'email' or 'phone'"})
         return True
 
+    is_verified = student.get("emailVerified") if channel == "email" else student.get("phoneVerified")
+    if is_verified:
+        admin_api._send_json(
+            handler,
+            HTTPStatus.CONFLICT,
+            {"error": f"{channel.title()} is already verified", "alreadyVerified": True},
+        )
+        return True
+
     target = student["email"] if channel == "email" else student["phone"]
     if not target:
         admin_api._send_json(handler, HTTPStatus.BAD_REQUEST, {"error": f"No {channel} set on profile"})
@@ -526,10 +615,32 @@ def _handle_send_otp(handler) -> bool:
         )
         conn.commit()
 
+    if channel == "email":
+        sent, mode, send_err = notifications.send_email_otp(target, code)
+    else:
+        sent, mode, send_err = notifications.send_sms_otp(target, code)
+
+    if send_err:
+        admin_api._send_json(handler, HTTPStatus.BAD_GATEWAY, {"error": send_err, "deliveryMode": mode})
+        return True
+
+    if not sent or mode == "demo":
+        missing_hint = (
+            "SMTP_USER / SMTP_PASS"
+            if channel == "email"
+            else "FAST2SMS_API_KEY or TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_PHONE_NUMBER"
+        )
+        admin_api._send_json(
+            handler,
+            HTTPStatus.SERVICE_UNAVAILABLE,
+            {"error": f"{channel.title()} OTP delivery is not configured. Set {missing_hint} in .env."},
+        )
+        return True
+
     admin_api._send_json(
         handler,
         HTTPStatus.OK,
-        {"ok": True, "channel": channel, "target": target, "demoOtp": code},
+        {"ok": True, "channel": channel, "target": target, "deliveryMode": mode},
     )
     return True
 
@@ -547,6 +658,15 @@ def _handle_verify_otp(handler) -> bool:
     code = str(data.get("code", "")).strip()
     if channel not in ("email", "phone") or not code:
         admin_api._send_json(handler, HTTPStatus.BAD_REQUEST, {"error": "channel and code are required"})
+        return True
+
+    is_verified = student.get("emailVerified") if channel == "email" else student.get("phoneVerified")
+    if is_verified:
+        admin_api._send_json(
+            handler,
+            HTTPStatus.CONFLICT,
+            {"error": f"{channel.title()} is already verified", "alreadyVerified": True},
+        )
         return True
 
     with db.get_connection() as conn:

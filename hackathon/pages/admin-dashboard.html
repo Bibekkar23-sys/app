@@ -9,7 +9,7 @@
 </head>
 <body>
   <div class="admin-shell">
-    <aside class="admin-sidebar">
+    <aside class="admin-sidebar" id="admin-sidebar">
       <a class="admin-brand" href="../index.html">
         <div class="admin-brand-mark">S</div>
         <span>SkillSetu Admin</span>
@@ -33,13 +33,18 @@
 
       <div class="admin-nav-group" style="margin-top:auto">
         <div class="admin-nav-label">System</div>
-        <a class="admin-nav-btn" href="login.html">🔒 Logout</a>
+        <a class="admin-nav-btn" id="admin-logout-btn" href="login.html?role=admin">🔒 Logout</a>
       </div>
     </aside>
 
+    <div class="admin-sidebar-overlay" id="admin-sidebar-overlay"></div>
+
     <main class="admin-main">
       <div class="admin-topbar">
-        <h1 id="admin-page-title">Overview</h1>
+        <div style="display:flex;align-items:center;gap:0.75rem">
+          <button id="admin-sidebar-toggle" class="admin-menu-btn" type="button" aria-label="Open side navigation" title="Open side navigation">☰</button>
+          <h1 id="admin-page-title">Overview</h1>
+        </div>
         <div class="admin-date-pill" id="admin-date-pill">Today · Live Monitoring</div>
       </div>
 

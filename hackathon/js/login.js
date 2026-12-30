@@ -117,7 +117,7 @@
         if (window.GramSkillAPI) {
           try {
             await window.GramSkillAPI.login(idVal, pinVal);
-            window.location.href = "course-details.html";
+            window.location.href = "../index.html";
             return;
           } catch (apiErr) {
             if (apiErr && apiErr.status === 401) {
@@ -130,7 +130,11 @@
         // Offline / local registered user fallback
         if (idVal.toUpperCase() === "STU-2026-01" && pinVal === "Student@2026") {
           if (window.GramSkillAPI) window.GramSkillAPI.setToken("local-demo-session");
-          window.location.href = "course-details.html";
+          localStorage.setItem(
+            "graminova_current_user",
+            JSON.stringify({ role: "student", studentId: "STU-2026-01" })
+          );
+          window.location.href = "../index.html";
           return;
         }
 
@@ -139,7 +143,7 @@
         if (foundLocal && foundLocal.password === pinVal) {
           if (window.GramSkillAPI) window.GramSkillAPI.setToken("local-demo-session");
           setCurrentUser(foundLocal.name, idVal, foundLocal.studentId || "", foundLocal.phone || "", foundLocal.location || "", foundLocal.school || "");
-          window.location.href = "course-details.html";
+          window.location.href = "../index.html";
           return;
         }
 
@@ -147,7 +151,7 @@
           const localRes = await window.GramSkillSecurity.loginStudent(idVal, pinVal);
           if (localRes.ok) {
             if (window.GramSkillAPI) window.GramSkillAPI.setToken("local-demo-session");
-            window.location.href = "course-details.html";
+            window.location.href = "../index.html";
             return;
           }
         }
@@ -164,14 +168,15 @@
         clearError(sErr);
         const nameVal = (sName ? sName.value : "").trim();
         const idVal = (sId ? sId.value : "").trim();
-        const phoneVal = (sPhone ? sPhone.value : "").trim();
+        const phoneDigits = (sPhone ? sPhone.value : "").replace(/\D/g, "").slice(0, 10);
+        const phoneVal = phoneDigits ? "+91 " + phoneDigits : "";
         const locationVal = (sLocation ? sLocation.value : "").trim();
         const schoolVal = (sSchool ? sSchool.value : "").trim();
         const pinVal = sPin ? sPin.value : "";
         const confirmVal = sConfirm ? sConfirm.value : "";
 
-        if (!nameVal || !idVal || !phoneVal || !locationVal || !schoolVal || pinVal.length < 4) {
-          showError(sErr, "Name, email/ID, phone, address, school/center, and password (min 4 chars) are required.");
+        if (!nameVal || !idVal || phoneDigits.length !== 10 || !locationVal || !schoolVal || pinVal.length < 4) {
+          showError(sErr, "Name, email/ID, valid 10-digit Indian phone number (+91), address, school/center, and password (min 4 chars) are required.");
           return;
         }
         if (pinVal !== confirmVal) {
@@ -194,7 +199,7 @@
             if (regRes && regRes.student && regRes.student.studentId) {
               saveLocalUser(nameVal, regRes.student.studentId, pinVal, phoneVal, locationVal, schoolVal);
             }
-            window.location.href = "course-details.html";
+            window.location.href = "../index.html";
             return;
           } catch (apiErr) {
             if (apiErr && (apiErr.status === 400 || apiErr.status === 409)) {
@@ -207,7 +212,7 @@
         const assignedId = saveLocalUser(nameVal, idVal, pinVal, phoneVal, locationVal, schoolVal);
         setCurrentUser(nameVal, idVal, assignedId, phoneVal, locationVal, schoolVal);
         if (window.GramSkillAPI) window.GramSkillAPI.setToken("local-demo-session");
-        window.location.href = "course-details.html";
+        window.location.href = "../index.html";
       });
     }
 
@@ -232,6 +237,12 @@
         });
       });
     });
+
+    const requestedRole = new URLSearchParams(window.location.search).get("role");
+    if (requestedRole && rolePanels[requestedRole]) {
+      const targetTab = document.querySelector(`[data-role-tab="${requestedRole}"]`);
+      if (targetTab) targetTab.click();
+    }
 
     // Teacher OTP & Login
     const teacherForm = document.getElementById("teacher-login-form");
@@ -278,7 +289,15 @@
           return;
         }
         if (window.GramSkillAPI) window.GramSkillAPI.setToken("teacher-session-" + idVal);
-        setCurrentUser("Teacher (" + idVal + ")", emailVal, idVal, "", "", "");
+        localStorage.setItem(
+          "graminova_current_user",
+          JSON.stringify({
+            role: "teacher",
+            name: "Teacher (" + idVal + ")",
+            email: emailVal,
+            teacherId: idVal
+          })
+        );
         window.location.href = "teacher-dashboard.html";
       });
     }
@@ -322,7 +341,7 @@
           // Offline / static-server fallback
         }
 
-        if (userVal === "admin" && passVal === "admin123") {
+        if (userVal === "admin" && passVal === "admin@123") {
           if (window.GramSkillAPI) window.GramSkillAPI.setToken("admin-demo-session");
           window.location.href = "admin-dashboard.html";
           return;

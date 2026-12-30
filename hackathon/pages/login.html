@@ -7,6 +7,10 @@
   <meta name="referrer" content="no-referrer" />
   <title>Student Login | SkillSetu · Graminova AI</title>
   <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Manrope:wght@700&display=swap" />
+  <link rel="stylesheet" href="../css/heritage-theme.css" />
 </head>
 <body data-page="login">
   <header class="navbar">
@@ -19,17 +23,9 @@
         </div>
       </a>
 
-      <nav class="nav-links" aria-label="Main">
-        <a href="../index.html" data-nav="home" data-i18n="nav.home">Home</a>
-        <a href="dashboard.html" data-nav="dashboard" data-i18n="nav.dashboard">Dashboard</a>
-        <a href="courses.html" data-nav="courses" data-i18n="nav.courses">Courses</a>
-        <a href="profile.html" data-nav="profile" data-i18n="nav.profile">Profile</a>
-      </nav>
-
       <div class="nav-actions">
         <select id="language-select" class="lang-select" aria-label="Language"></select>
         <button class="btn btn-outline btn-sm" type="button" data-open-lang-picker="true">🌐</button>
-        <button class="btn btn-outline btn-sm" type="button" data-open-security="true">🛡️</button>
         <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" type="button">
           <span></span><span></span><span></span>
         </button>
@@ -37,12 +33,7 @@
     </div>
 
     <div class="mobile-nav" id="mobile-nav">
-      <a href="../index.html" data-nav="home" data-i18n="nav.home">Home</a>
-      <a href="dashboard.html" data-nav="dashboard" data-i18n="nav.dashboard">Dashboard</a>
-      <a href="courses.html" data-nav="courses" data-i18n="nav.courses">Courses</a>
-      <a href="profile.html" data-nav="profile" data-i18n="nav.profile">Profile</a>
       <button class="btn btn-outline" type="button" data-open-lang-picker="true">🌐 <span data-i18n="nav.allLangs">All 23 Languages</span></button>
-      <button class="btn btn-outline" type="button" data-open-security="true">🛡️ <span data-i18n="nav.security">Security</span></button>
     </div>
   </header>
 
@@ -83,9 +74,6 @@
         <div class="login-error" id="login-error" role="alert" aria-live="polite"></div>
 
         <button class="btn btn-primary btn-block" type="submit">Sign In as Student</button>
-        <div style="text-align:center;margin-top:.75rem">
-          <a href="../index.html" style="font-size:.9rem;color:var(--primary,#0ea5e9);text-decoration:none;font-weight:500">Continue to Home Page →</a>
-        </div>
       </form>
 
       <form id="student-signup-form" style="display:none" novalidate>
@@ -100,8 +88,11 @@
         </div>
 
         <div class="input-group">
-          <label for="signup-phone">Phone Number</label>
-          <input id="signup-phone" type="tel" autocomplete="tel" placeholder="e.g., +91 98765 43210" required />
+          <label for="signup-phone">Phone Number (India +91)</label>
+          <div style="display:flex;align-items:center;gap:0">
+            <span aria-hidden="true" style="padding:.65rem .75rem;border:1px solid hsl(var(--border));border-right:0;border-radius:10px 0 0 10px;background:hsl(var(--muted));color:var(--text-muted);font-weight:700;user-select:none;flex-shrink:0">+91</span>
+            <input id="signup-phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="9876543210" style="border-radius:0 10px 10px 0;flex:1" required />
+          </div>
         </div>
 
         <div class="input-group">
@@ -196,5 +187,6 @@
   <script src="../js/data.js"></script>
   <script src="../js/app.js"></script>
   <script src="../js/login.js?v=13"></script>
+  <script src="../js/tab-glide.js"></script>
 </body>
 </html>

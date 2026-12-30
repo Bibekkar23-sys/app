@@ -7,10 +7,16 @@
   <meta name="referrer" content="no-referrer" />
   <title>Student Dashboard | SkillSetu · Graminova AI</title>
   <link rel="stylesheet" href="../css/styles.css" />
+  <script src="../js/auth-gate.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Manrope:wght@700&display=swap" />
+  <link rel="stylesheet" href="../css/heritage-theme.css" />
 </head>
 <body data-page="dashboard">
   <header class="navbar">
     <div class="nav-inner">
+      <button class="btn btn-outline btn-sm" id="sidebar-toggle" type="button" aria-label="Open side navigation" title="Open side navigation">☰</button>
       <a class="brand" href="../index.html">
         <div class="brand-mark">S</div>
         <div class="brand-text">
@@ -30,7 +36,6 @@
         <select id="language-select" class="lang-select" aria-label="Language"></select>
         <button class="btn btn-outline btn-sm" type="button" data-open-lang-picker="true">🌐</button>
         <button class="btn btn-outline btn-sm" type="button" data-open-security="true">🛡️</button>
-        <button class="btn btn-outline btn-sm" id="sidebar-toggle" type="button">Menu</button>
         <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" type="button">
           <span></span><span></span><span></span>
         </button>
@@ -56,12 +61,12 @@
       <a href="dashboard.html" class="active"><span class="sidebar-icon">⌂</span> Overview</a>
       <a href="#mapper" data-open-skill-mapper="true"><span class="sidebar-icon">🎯</span> Skill-Gap Mapper</a>
       <a href="courses.html"><span class="sidebar-icon">▣</span> Micro-Pathways</a>
-      <a href="course-details.html?id=c1"><span class="sidebar-icon">▶</span> Continue Lesson</a>
+      <a href="course-details.html?id=c1" id="sidebar-continue-link"><span class="sidebar-icon">▶</span> Continue Lesson</a>
 
       <div class="sidebar-title" style="margin-top:1.2rem">Account & Safety</div>
       <a href="profile.html"><span class="sidebar-icon">🪪</span> Skill Passport & Profile</a>
       <a href="#security" data-open-security="true"><span class="sidebar-icon">🛡️</span> Security Center</a>
-      <a href="#lock" data-lock-session="true"><span class="sidebar-icon">🔒</span> Lock Session</a>
+      <a href="login.html" id="student-logout-btn"><span class="sidebar-icon">🚪</span> Logout</a>
       <a href="../index.html"><span class="sidebar-icon">←</span> Back to Home</a>
     </aside>
 
@@ -132,7 +137,7 @@
               <button type="button" class="ai-chip" data-ai-prompt="Explain Python variables">Python</button>
             </div>
             <form id="ai-demo-form">
-              <textarea id="ai-question" placeholder="Ask a doubt in your language..."></textarea>
+              <textarea id="ai-question" aria-label="Ask a doubt in your language" placeholder="Ask a doubt in your language..."></textarea>
               <button class="btn btn-primary btn-block" type="submit" data-i18n="dash.aiBtn">Ask Grounded AI Tutor</button>
             </form>
             <div class="ai-reply" id="ai-reply"></div>
@@ -146,6 +151,8 @@
   <script src="../js/i18n.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/data.js"></script>
+  <script src="../js/qr.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/tab-glide.js"></script>
 </body>
 </html>

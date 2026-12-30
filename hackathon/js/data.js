@@ -648,10 +648,17 @@
       const currentRaw = localStorage.getItem("graminova_current_user");
       if (currentRaw) {
         const current = JSON.parse(currentRaw);
-        if (current && typeof current === "object") {
+        if (
+          current &&
+          typeof current === "object" &&
+          current.role !== "teacher" &&
+          !String(current.studentId || "").toUpperCase().startsWith("TCH-")
+        ) {
           if (current.name) runtimeState.student.name = current.name;
           if (current.email) runtimeState.student.email = current.email;
-          if (current.studentId) runtimeState.student.studentId = current.studentId;
+          if (current.studentId && !String(current.studentId).toUpperCase().startsWith("TCH-")) {
+            runtimeState.student.studentId = current.studentId;
+          }
           if (current.phone && !String(current.phone).includes("@")) {
             runtimeState.student.phone = current.phone;
           }
@@ -783,7 +790,9 @@
     if (patch.school) runtimeState.student.school = san(patch.school, 90);
     if (patch.bio) runtimeState.student.bio = san(patch.bio, 280);
     if (patch.language) runtimeState.student.language = san(patch.language, 40);
-    if (typeof patch.avatar === "string" && patch.avatar.startsWith("data:image/")) {
+    if (patch.avatar === "") {
+      runtimeState.student.avatar = "";
+    } else if (typeof patch.avatar === "string" && patch.avatar.startsWith("data:image/")) {
       runtimeState.student.avatar = patch.avatar.slice(0, 250000);
     }
     addActivity("Updated profile details", "Account");
